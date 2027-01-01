@@ -18,7 +18,7 @@ Repair Memory helps you document a repair while you work. Capture each disassemb
 - **Reminders:** Optional weekly reminders for unfinished repairs.
 - **Offline-first:** Repair records are stored locally on the device.
 
-## Interface refresh (0.5.0)
+## Interface refresh (0.5.0)\n\n## Layout refinement (0.5.1)\n\nThe 0.5.1 patch reduces visual density on narrow phones: step photos use a controlled preview height, step actions have tighter and more consistent sizing, the floating step action no longer covers repair content, and the workshop banner and search field use a more compact layout. Existing repair data and workflows remain unchanged.
 
 The 0.5.0 release refreshes the full app interface with a workshop-oriented visual system, consistent Material icons, clearer hierarchy, redesigned project cards, improved step actions, and a dedicated parts/tools checklist layout. The underlying repair data model is unchanged.
 
@@ -59,4 +59,4 @@ gradle testReleaseUnitTest assembleRelease
 
 ## Version
 
-**0.5.0** (versionCode **6**) · [MIT License](LICENSE)
+**0.5.1** (versionCode **7**) · [MIT License](LICENSE)

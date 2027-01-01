@@ -26,7 +26,7 @@ fun StepCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.medium) {
                     Text(number.toString().padStart(2, '0'), Modifier.padding(horizontal = 13.dp, vertical = 10.dp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -48,7 +48,7 @@ fun StepCard(
                 item.photos.forEachIndexed { index, photo ->
                     Box {
                         MarkedPhoto(store.file(photo.file), decodeMarks(photo.marks), "Photo ${index + 1} for step $number",
-                            Modifier.fillMaxWidth().heightIn(min = 150.dp, max = 250.dp).clickable { onOpenPhoto(photo.id) })
+                            Modifier.fillMaxWidth().height(190.dp).clickable { onOpenPhoto(photo.id) })
                         Surface(Modifier.align(Alignment.BottomStart).padding(9.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = .94f), shape = MaterialTheme.shapes.small) {
                             Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Icon(Icons.Default.PhotoCamera, null, modifier = Modifier.size(13.dp))
@@ -67,7 +67,7 @@ fun StepCard(
             }
             if (rebuilding && item.step.rebuild.isNotEmpty()) {
                 Text("REASSEMBLY REFERENCE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                MarkedPhoto(store.file(item.step.rebuild), emptyList(), "Reassembly photo for step $number", Modifier.fillMaxWidth().heightIn(min = 150.dp, max = 250.dp))
+                MarkedPhoto(store.file(item.step.rebuild), emptyList(), "Reassembly photo for step $number", Modifier.fillMaxWidth().height(190.dp))
             }
             if (item.step.warning) {
                 Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.medium) {
@@ -102,7 +102,7 @@ fun StepCard(
                     Icon(Icons.Default.PhotoCamera, null); Spacer(Modifier.width(8.dp)); Text(if (item.step.rebuild.isEmpty()) "Add completion photo" else "Retake completion photo")
                 }
             } else {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                     StepAction(Icons.Default.AddPhotoAlternate, "Photo", onAddPhoto, Modifier.weight(1f))
                     StepAction(if (recording) Icons.Default.Stop else Icons.Default.Mic, if (recording) "Stop" else "Voice", onRecord, Modifier.weight(1f))
                     StepAction(Icons.Default.Edit, "Edit", onEdit, Modifier.weight(1f))
@@ -115,10 +115,12 @@ fun StepCard(
 
 @Composable
 private fun StepAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, modifier: Modifier, destructive: Boolean = false) {
-    TextButton(onClick = onClick, modifier = modifier) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Icon(icon, null, tint = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
-            Text(label, style = MaterialTheme.typography.labelSmall, color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+    val tint = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+    TextButton(onClick = onClick, modifier = modifier.heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 5.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Icon(icon, null, tint = tint, modifier = Modifier.size(19.dp))
+            Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1,
+                color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
         }
     }
 }

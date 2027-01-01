@@ -110,13 +110,6 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
                 }
             )
         },
-        floatingActionButton = {
-            if (tab == 0 && steps.isNotEmpty()) ExtendedFloatingActionButton(
-                onClick = { capture(0L) },
-                icon = { Icon(Icons.Default.AddAPhoto, null) },
-                text = { Text(if (steps.isEmpty()) "Add first step" else "Add step") }
-            )
-        }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             TabRow(
@@ -126,8 +119,8 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
             ) {
                 listOf(Triple(Icons.Default.Build, "Take apart", 0), Triple(Icons.Default.Replay, "Reassemble", 1), Triple(Icons.Default.Inventory2, "Parts & tools", 2)).forEach { (icon, title, index) ->
                     Tab(selected = tab == index, onClick = { tab = index }, text = {
-                        Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Icon(icon, null, modifier = Modifier.size(19.dp))
+                        Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Icon(icon, null, modifier = Modifier.size(18.dp))
                             Text(title, maxLines = 1, style = MaterialTheme.typography.labelSmall)
                         }
                     })
@@ -135,19 +128,29 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
             }
             if (tab != 2) {
                 Row(
-                    Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 8.dp),
+                    Modifier.fillMaxWidth().padding(start = 18.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(if (rebuilding) "Reassembly checklist" else "Disassembly guide",
-                            style = MaterialTheme.typography.headlineSmall)
+                            style = MaterialTheme.typography.titleLarge)
                         Text(if (rebuilding) "Work backwards through your photos" else "Document each stage as you take it apart",
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
                     }
                     Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.large) {
                         Text("${steps.size} ${if (steps.size == 1) "STEP" else "STEPS"}",
                             Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                    }
+                }
+                if (!rebuilding) {
+                    Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 16.dp, bottom = 4.dp),
+                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End) {
+                        TextButton(onClick = { capture(0L) }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) {
+                            Icon(Icons.Default.AddAPhoto, null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (steps.isEmpty()) "Photograph first step" else "Add step")
+                        }
                     }
                 }
             }
@@ -165,11 +168,11 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
                 }
             }
             if (tab == 2) PartsList(model, repairId)
-            else LazyColumn(state = listState, contentPadding = PaddingValues(top = 4.dp, bottom = 104.dp)) {
+            else LazyColumn(state = listState, contentPadding = PaddingValues(top = 2.dp, bottom = 24.dp)) {
                 if (steps.isEmpty()) item {
                     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
-                        Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Icon(Icons.Default.PhotoCamera, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
                             Text("Start with a photo", style = MaterialTheme.typography.titleMedium)
                             Text("Take a photo before removing the first part. Add more photos as you go, so you can follow the process in reverse later.",

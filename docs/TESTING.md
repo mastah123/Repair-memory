@@ -1,11 +1,11 @@
-# Manual test checklist (0.5.0)
+# Manual test checklist (0.5.1)
 
 Run these checks on a physical Android device where possible. Test both light and dark system themes and at least one narrow phone display.
 
 ## Build and upgrade
 - [ ] GitHub Actions completes `testReleaseUnitTest assembleRelease` successfully.
-- [ ] Install the 0.5.0 APK over an existing 0.4.1 installation; existing repairs, photos, annotations, voice notes and check-offs remain available.
-- [ ] Confirm app version is 0.5.0 / versionCode 6.
+- [ ] Install the 0.5.1 APK over an existing 0.5.0 installation; existing repairs, photos, annotations, voice notes and check-offs remain available.
+- [ ] Confirm app version is 0.5.1 / versionCode 7.
 - [ ] Verify the new Material icon dependency resolves in CI.
 
 ## Workshop home
@@ -52,6 +52,6 @@ Run these checks on a physical Android device where possible. Test both light an
 
 ## Visual regression
 - [ ] Check light and dark themes on home, repair workspace, step cards, parts/tools, dialogs and photo viewer.
-- [ ] Check 360dp-wide display: tabs, cards, action labels and floating action button remain usable.
+- [ ] Check 360dp-wide display: tabs, step cards, action labels and the inline Add Step action remain usable.\n- [ ] Confirm portrait step photos stay within the compact preview viewport and open full-screen when tapped.\n- [ ] Confirm the Add Step action never covers a photo, note or card action.\n- [ ] Confirm the workshop search field remains single-line and compact.
 - [ ] Check larger display: content remains readable and not excessively stretched.
 - [ ] Confirm icons, text, contrast and touch targets are consistent throughout.

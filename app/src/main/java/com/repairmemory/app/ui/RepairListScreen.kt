@@ -59,18 +59,18 @@ fun RepairListScreen(model: RepairViewModel, repairs: List<Repair>, onOpen: (Lon
     ) { padding ->
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 112.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
                 Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primaryContainer) {
-                    Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text("Keep every repair\non the right track.", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                            Text("Document the teardown. Rebuild with confidence.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("Repair with confidence.", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            Text("Document each step. Rebuild with confidence.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
                         }
-                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surface.copy(alpha = .72f), modifier = Modifier.size(58.dp)) {
-                            Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Handyman, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp)) }
+                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surface.copy(alpha = .72f), modifier = Modifier.size(44.dp)) {
+                            Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Handyman, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(23.dp)) }
                         }
                     }
                 }
@@ -78,7 +78,7 @@ fun RepairListScreen(model: RepairViewModel, repairs: List<Repair>, onOpen: (Lon
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Your repairs", style = MaterialTheme.typography.titleLarge)
+                        Text("Your repairs", style = MaterialTheme.typography.titleMedium)
                         Text("${repairs.size} saved ${if (repairs.size == 1) "project" else "projects"}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (model.busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
@@ -86,9 +86,9 @@ fun RepairListScreen(model: RepairViewModel, repairs: List<Repair>, onOpen: (Lon
                 Spacer(Modifier.height(10.dp))
                 OutlinedTextField(
                     value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Search repairs, notes or parts") }, leadingIcon = { Icon(Icons.Default.Search, null) },
+                    placeholder = { Text("Search repairs", maxLines = 1) }, leadingIcon = { Icon(Icons.Default.Search, null) },
                     trailingIcon = { if (query.isNotEmpty()) IconButton({ query = "" }) { Icon(Icons.Default.Close, "Clear search") } },
-                    singleLine = true, shape = MaterialTheme.shapes.large
+                    singleLine = true, shape = MaterialTheme.shapes.medium, textStyle = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -116,7 +116,7 @@ fun RepairListScreen(model: RepairViewModel, repairs: List<Repair>, onOpen: (Lon
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
-                    Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 16.dp, bottom = 16.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(start = 14.dp, top = 13.dp, bottom = 13.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Surface(shape = MaterialTheme.shapes.medium, color = if (repair.done) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(48.dp)) {
                             Box(contentAlignment = Alignment.Center) { Icon(if (repair.done) Icons.Default.TaskAlt else Icons.Default.Build, null, tint = MaterialTheme.colorScheme.primary) }
                         }
