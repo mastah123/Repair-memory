@@ -14,14 +14,16 @@ data class Step(
     val repairId: Long,
     val note: String = "",
     val label: String = "",
-    val done: Boolean = false
+    val done: Boolean = false,
+    val warning: Boolean = false,
+    val audio: String = ""
 )
 
 @Entity(
     foreignKeys = [ForeignKey(Step::class, ["id"], ["stepId"], onDelete = ForeignKey.CASCADE)],
     indices = [Index("stepId")]
 )
-data class Photo(@PrimaryKey(autoGenerate = true) val id: Long = 0, val stepId: Long, val file: String)
+data class Photo(@PrimaryKey(autoGenerate = true) val id: Long = 0, val stepId: Long, val file: String, val marks: String = "")
 
 data class StepWithPhotos(
     @Embedded val step: Step,

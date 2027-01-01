@@ -12,5 +12,5 @@ class PhotoStore(private val context: Context) {
     fun file(name: String) = File(dir, name)
     fun uri(name: String): Uri =
         FileProvider.getUriForFile(context, "${context.packageName}.files", file(name))
-    fun delete(names: List<String>) = names.forEach { file(it).delete() }
+    fun delete(names: List<String>) = names.filter { it.isNotEmpty() }.forEach { file(it).delete() }
 }

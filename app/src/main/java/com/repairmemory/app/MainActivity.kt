@@ -13,6 +13,11 @@ import com.repairmemory.app.ui.*
 class MainActivity : ComponentActivity() {
     private val model: RepairViewModel by viewModels()
 
+    override fun onStop() {
+        if (!isChangingConfigurations) model.stopAudio()
+        super.onStop()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

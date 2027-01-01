@@ -1,4 +1,4 @@
-# Manual test checklist (0.1.0)
+# Manual test checklist (0.2.0)
 - [ ] Create, rename, delete a repair; a blank name can't be saved
 - [ ] Photograph 3 steps; cancelling the camera adds nothing
 - [ ] Add a second photo to a step; photos are upright
@@ -7,3 +7,8 @@
 - [ ] Start over clears check-offs
 - [ ] Rotate the phone while the camera is open; the photo is kept
 - [ ] Back button returns to the list; check light and dark themes
+- [ ] Update over 0.1.0: existing repairs remain
+- [ ] Draw an arrow and a circle, also while zoomed; undo; marks show on the card
+- [ ] Record, play and remove a voice note; deny the microphone once
+- [ ] Leave the app while recording; the note is saved
+- [ ] Flag a step; the warning shows in Reassemble

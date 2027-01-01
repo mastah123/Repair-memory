@@ -1,6 +1,13 @@
 # Changelog
 Format: Keep a Changelog. Versioning: Semantic Versioning.
 
+## [0.2.0] - 2027-01-01
+### Added
+- Arrows and circles on photos (originals unchanged)
+- Full-screen photo viewer with pinch zoom
+- One voice note per step
+- Tricky-step warning flag
+
 ## [0.1.0] - 2026-12-30
 ### Added
 - Create, rename and delete repairs

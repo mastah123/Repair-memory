@@ -11,6 +11,10 @@ interface RepairDao {
     fun steps(repairId: Long): Flow<List<StepWithPhotos>>
     @Query("SELECT file FROM Photo WHERE stepId IN (SELECT id FROM Step WHERE repairId = :repairId)")
     suspend fun filesForRepair(repairId: Long): List<String>
+    @Query("SELECT audio FROM Step WHERE repairId = :repairId AND audio != ''")
+    suspend fun audioForRepair(repairId: Long): List<String>
+    @Query("UPDATE Step SET audio = :audio WHERE id = :stepId") suspend fun setAudio(stepId: Long, audio: String)
+    @Update suspend fun update(photo: Photo)
     @Insert suspend fun insert(repair: Repair): Long
     @Insert suspend fun insert(step: Step): Long
     @Insert suspend fun insert(photo: Photo)

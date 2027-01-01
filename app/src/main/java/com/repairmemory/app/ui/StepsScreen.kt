@@ -3,12 +3,16 @@
 package com.repairmemory.app.ui
 
 import android.content.ActivityNotFoundException
+import android.Manifest
+import android.content.pm.PackageManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.activity.result.contract.ActivityResultContracts.TakePicture
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -44,6 +48,32 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, name: String, onBack: ()
         }
     }
 
+    var audioStep by rememberSaveable { mutableLongStateOf(0L) }
+    var viewing by rememberSaveable { mutableStateOf<Long?>(null) }
+    val listState = rememberLazyListState()
+    fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+    fun startRecording() {
+        val file = model.photos.file(model.photos.newName().replace(".jpg", ".m4a"))
+        if (!model.audio.record(audioStep, file)) toast("Couldn't start recording")
+    }
+    val microphone = rememberLauncherForActivityResult(RequestPermission()) { granted ->
+        if (granted) startRecording() else toast("Microphone access is needed for voice notes")
+    }
+    fun toggleRecording(stepId: Long) {
+        val wasThisStep = model.audio.recordingStep == stepId
+        model.stopAudio()
+        if (wasThisStep) return
+        audioStep = stepId
+        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
+            startRecording()
+        else microphone.launch(Manifest.permission.RECORD_AUDIO)
+    }
+
+    steps.flatMap { it.photos }.firstOrNull { it.id == viewing }?.let { photo ->
+        PhotoViewer(photo, model.photos.file(photo.file), { model.update(it) }) { viewing = null }
+        return
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(title = { Text(name) }, navigationIcon = { TextButton(onBack) { Text("Back") } })
@@ -61,12 +91,21 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, name: String, onBack: ()
                 Text("${steps.count { it.step.done }} of ${steps.size} done", Modifier.weight(1f).padding(top = 12.dp))
                 TextButton({ model.resetDone(repairId) }) { Text("Start over") }
             }
-            LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
+            LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 88.dp)) {
                 if (steps.isEmpty()) item { Text("No steps yet.", Modifier.padding(16.dp)) }
                 items(if (rebuilding) reassemblyOrder(steps) else steps, key = { it.step.id }) { item ->
                     StepCard(
                         number = steps.indexOf(item) + 1, item = item, store = model.photos,
                         rebuilding = rebuilding,
+                        recording = model.audio.recordingStep == item.step.id,
+                        playing = item.step.audio.isNotEmpty() && model.audio.playing == item.step.audio,
+                        onOpenPhoto = { model.stopAudio(); viewing = it },
+                        onRecord = { toggleRecording(item.step.id) },
+                        onPlay = {
+                            if (model.audio.playing == item.step.audio) model.audio.stopPlaying()
+                            else { model.stopAudio(); model.audio.play(model.photos.file(item.step.audio)) }
+                        },
+                        onRemoveAudio = { model.removeAudio(item.step) },
                         onDone = { model.update(item.step.copy(done = it)) },
                         onAddPhoto = { capture(item.step.id) },
                         onEdit = { editing = item },
@@ -77,8 +116,8 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, name: String, onBack: ()
         }
     }
     editing?.let { e ->
-        DetailsDialog(e.step.note, e.step.label, { editing = null }) { note, label ->
-            model.update(e.step.copy(note = note, label = label))
+        DetailsDialog(e.step.note, e.step.label, e.step.warning, { editing = null }) { note, label, warning ->
+            model.update(e.step.copy(note = note, label = label, warning = warning))
         }
     }
     deleting?.let { d -> ConfirmDialog("Delete this step?", { deleting = null }) { model.delete(d) } }

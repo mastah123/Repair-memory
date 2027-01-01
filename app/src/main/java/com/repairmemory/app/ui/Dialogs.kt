@@ -1,6 +1,8 @@
 package com.repairmemory.app.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -24,7 +26,11 @@ fun NameDialog(title: String, initial: String, onDismiss: () -> Unit, onSave: (S
 }
 
 @Composable
-fun DetailsDialog(note: String, label: String, onDismiss: () -> Unit, onSave: (String, String) -> Unit) {
+fun DetailsDialog(
+    note: String, label: String, warning: Boolean, onDismiss: () -> Unit,
+    onSave: (String, String, Boolean) -> Unit
+) {
+    var flagged by rememberSaveable { mutableStateOf(warning) }
     var newNote by rememberSaveable { mutableStateOf(note) }
     var newLabel by rememberSaveable { mutableStateOf(label) }
     AlertDialog(
@@ -34,10 +40,14 @@ fun DetailsDialog(note: String, label: String, onDismiss: () -> Unit, onSave: (S
             Column {
                 OutlinedTextField(newNote, { newNote = it }, label = { Text("Note") })
                 OutlinedTextField(newLabel, { newLabel = it }, label = { Text("Screw or part label") })
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(flagged, { flagged = it })
+                    Text("Flag as tricky")
+                }
             }
         },
         confirmButton = {
-            TextButton({ onSave(newNote.trim(), newLabel.trim()); onDismiss() }) { Text("Save") }
+            TextButton({ onSave(newNote.trim(), newLabel.trim(), flagged); onDismiss() }) { Text("Save") }
         },
         dismissButton = { TextButton(onDismiss) { Text("Cancel") } }
     )
