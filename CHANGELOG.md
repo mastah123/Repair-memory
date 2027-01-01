@@ -1,5 +1,20 @@
 # Changelog
+
 Format: Keep a Changelog. Versioning: Semantic Versioning.
+
+## [0.5.0] - 2027-01-01
+### Changed
+- Redesigned the repair home screen with a clearer workshop dashboard, project status cards, search and filters.
+- Refreshed the repair workspace header and tab navigation with consistent Material icons.
+- Reworked disassembly and reassembly step cards, photo presentation, notes, warnings and action controls.
+- Redesigned the parts and tools checklist with separate sections and progress counts.
+- Updated light and dark color schemes, surface hierarchy and component shapes.
+- Replaced text-based overflow-menu glyphs with accessible Material icons.
+
+### Technical
+- Added the Compose Material icons extended dependency.
+- Bumped Android version from 0.4.1 (versionCode 5) to 0.5.0 (versionCode 6).
+- Kept the existing Room entities and repair data model unchanged.
 
 ## [0.4.1] - 2027-01-01
 ### Fixed

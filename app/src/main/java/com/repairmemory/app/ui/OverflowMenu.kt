@@ -1,6 +1,8 @@
 package com.repairmemory.app.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -14,14 +16,11 @@ fun OverflowMenu(description: String, actions: List<MenuAction>) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton({ open = true }, Modifier.semantics { contentDescription = description }) {
-            Text("⋮", style = MaterialTheme.typography.titleLarge)
+            Icon(Icons.Default.MoreVert, contentDescription = description)
         }
         DropdownMenu(open, { open = false }) {
             actions.forEach { action ->
-                DropdownMenuItem(
-                    text = { Text(action.label) }, enabled = action.enabled,
-                    onClick = { open = false; action.run() }
-                )
+                DropdownMenuItem(text = { Text(action.label) }, enabled = action.enabled, onClick = { open = false; action.run() })
             }
         }
     }

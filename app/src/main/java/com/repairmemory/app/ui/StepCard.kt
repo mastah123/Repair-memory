@@ -2,8 +2,10 @@ package com.repairmemory.app.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -19,105 +21,104 @@ fun StepCard(
     onDone: (Boolean) -> Unit, onAddPhoto: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 7.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = MaterialTheme.shapes.medium
-                ) {
-                    Text("${number.toString().padStart(2, '0')}", Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                        style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.medium) {
+                    Text(number.toString().padStart(2, '0'), Modifier.padding(horizontal = 13.dp, vertical = 10.dp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
-                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("Step $number", style = MaterialTheme.typography.titleMedium)
-                    Text(if (rebuilding) "Reassembly" else "Disassembly", style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (rebuilding) "REASSEMBLY" else "DISASSEMBLY", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (rebuilding) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Done", style = MaterialTheme.typography.labelMedium)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Checkbox(checked = item.step.done, onCheckedChange = onDone)
+                        Text("Done", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                } else if (item.step.warning) {
+                    Icon(Icons.Default.WarningAmber, "Tricky step", tint = MaterialTheme.colorScheme.error)
                 }
             }
-
             if (item.photos.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item.photos.forEachIndexed { index, photo ->
-                        Box {
-                            MarkedPhoto(
-                                store.file(photo.file), decodeMarks(photo.marks), "Photo ${index + 1} for step $number",
-                                Modifier.fillMaxWidth().heightIn(max = 280.dp).clickable { onOpenPhoto(photo.id) }
-                            )
-                            Surface(
-                                Modifier.align(Alignment.BottomStart).padding(8.dp),
-                                color = MaterialTheme.colorScheme.surface.copy(alpha = .9f),
-                                shape = MaterialTheme.shapes.small
-                            ) {
-                                Text("Photo ${index + 1}", Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
-                                    style = MaterialTheme.typography.labelSmall)
+                item.photos.forEachIndexed { index, photo ->
+                    Box {
+                        MarkedPhoto(store.file(photo.file), decodeMarks(photo.marks), "Photo ${index + 1} for step $number",
+                            Modifier.fillMaxWidth().heightIn(min = 150.dp, max = 250.dp).clickable { onOpenPhoto(photo.id) })
+                        Surface(Modifier.align(Alignment.BottomStart).padding(9.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = .94f), shape = MaterialTheme.shapes.small) {
+                            Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Icon(Icons.Default.PhotoCamera, null, modifier = Modifier.size(13.dp))
+                                Text("Photo ${index + 1}", style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
                 }
             } else if (!rebuilding) {
-                Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = MaterialTheme.shapes.large) {
-                    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("No photos attached yet", style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = MaterialTheme.shapes.medium) {
+                    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Icon(Icons.Default.AddPhotoAlternate, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("No photos attached yet", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
-
             if (rebuilding && item.step.rebuild.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Your reassembly photo", style = MaterialTheme.typography.titleSmall)
-                    MarkedPhoto(store.file(item.step.rebuild), emptyList(), "Reassembly photo for step $number",
-                        Modifier.fillMaxWidth().heightIn(max = 280.dp))
-                }
+                Text("REASSEMBLY REFERENCE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                MarkedPhoto(store.file(item.step.rebuild), emptyList(), "Reassembly photo for step $number", Modifier.fillMaxWidth().heightIn(min = 150.dp, max = 250.dp))
             }
             if (item.step.warning) {
                 Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.medium) {
-                    Text("⚠  Tricky step — take extra care", Modifier.fillMaxWidth().padding(12.dp),
-                        color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.labelLarge)
-                }
-            }
-            if (item.step.label.isNotEmpty()) {
-                Text("PART / LABEL   ${item.step.label}", style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary)
-            }
-            if (item.step.note.isNotEmpty()) Text(item.step.note, style = MaterialTheme.typography.bodyMedium)
-
-            if (item.step.audio.isNotEmpty() || (!rebuilding && recording)) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (item.step.audio.isNotEmpty()) TextButton(onPlay) { Text(if (playing) "Stop voice note" else "Play voice note") }
-                    if (!rebuilding) {
-                        if (recording) TextButton(onRecord) { Text("Stop recording") }
-                        else if (item.step.audio.isNotEmpty()) TextButton(onRemoveAudio) { Text("Remove voice note") }
+                    Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Default.WarningAmber, null, tint = MaterialTheme.colorScheme.onErrorContainer)
+                        Text("Take extra care with this step", color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            if (rebuilding) {
-                OutlinedButton(onRebuild, Modifier.fillMaxWidth()) {
-                    Text(if (item.step.rebuild.isEmpty()) "Photograph completed step" else "Retake reassembly photo")
-                }
-            } else {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onAddPhoto, modifier = Modifier.weight(1f)) { Text("+ Photo") }
-                    if (recording || item.step.audio.isEmpty()) TextButton(onRecord, modifier = Modifier.weight(1f)) { Text(if (recording) "Stop note" else "Voice note") }
-                    TextButton(onEdit, modifier = Modifier.weight(1f)) { Text("Edit") }
-                    TextButton(onDelete, modifier = Modifier.weight(1f)) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+            if (item.step.label.isNotEmpty()) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Icon(Icons.Default.Label, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                    Text(item.step.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 }
             }
+            if (item.step.note.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("REPAIR NOTE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    Text(item.step.note, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            if (item.step.audio.isNotEmpty() || (!rebuilding && recording)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (item.step.audio.isNotEmpty()) OutlinedButton(onPlay) { Icon(if (playing) Icons.Default.Stop else Icons.Default.PlayArrow, null); Spacer(Modifier.width(5.dp)); Text(if (playing) "Stop audio" else "Play voice note") }
+                    if (!rebuilding && recording) TextButton(onRecord) { Icon(Icons.Default.Stop, null); Text("Stop recording") }
+                    else if (!rebuilding && item.step.audio.isNotEmpty()) TextButton(onRemoveAudio) { Icon(Icons.Default.DeleteOutline, null); Text("Remove") }
+                }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            if (rebuilding) {
+                Button(onRebuild, Modifier.fillMaxWidth()) {
+                    Icon(Icons.Default.PhotoCamera, null); Spacer(Modifier.width(8.dp)); Text(if (item.step.rebuild.isEmpty()) "Add completion photo" else "Retake completion photo")
+                }
+            } else {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    StepAction(Icons.Default.AddPhotoAlternate, "Photo", onAddPhoto, Modifier.weight(1f))
+                    StepAction(if (recording) Icons.Default.Stop else Icons.Default.Mic, if (recording) "Stop" else "Voice", onRecord, Modifier.weight(1f))
+                    StepAction(Icons.Default.Edit, "Edit", onEdit, Modifier.weight(1f))
+                    StepAction(Icons.Default.DeleteOutline, "Delete", onDelete, Modifier.weight(1f), destructive = true)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StepAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, modifier: Modifier, destructive: Boolean = false) {
+    TextButton(onClick = onClick, modifier = modifier) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Icon(icon, null, tint = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
         }
     }
 }

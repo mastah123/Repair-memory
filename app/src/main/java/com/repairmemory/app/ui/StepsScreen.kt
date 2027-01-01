@@ -15,6 +15,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -94,8 +96,8 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(repair?.name.orEmpty()) },
-                navigationIcon = { TextButton(onBack) { Text("Back") } },
+                title = { Column { Text("REPAIR WORKSPACE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary); Text(repair?.name.orEmpty(), style = MaterialTheme.typography.titleLarge) } },
+                navigationIcon = { IconButton(onBack) { Icon(Icons.Default.ArrowBack, "Back") } },
                 actions = {
                     repair?.let { r ->
                         OverflowMenu("Repair options", listOf(
@@ -111,7 +113,7 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
         floatingActionButton = {
             if (tab == 0 && steps.isNotEmpty()) ExtendedFloatingActionButton(
                 onClick = { capture(0L) },
-                icon = { Text("＋", style = MaterialTheme.typography.titleLarge) },
+                icon = { Icon(Icons.Default.AddAPhoto, null) },
                 text = { Text(if (steps.isEmpty()) "Add first step" else "Add step") }
             )
         }
@@ -122,9 +124,12 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
                 containerColor = MaterialTheme.colorScheme.surface,
                 contentColor = MaterialTheme.colorScheme.primary
             ) {
-                listOf("Take apart", "Reassemble", "Parts & tools").forEachIndexed { i, title ->
-                    Tab(selected = tab == i, onClick = { tab = i }, text = {
-                        Text(title, maxLines = 1, style = MaterialTheme.typography.labelLarge)
+                listOf(Triple(Icons.Default.Build, "Take apart", 0), Triple(Icons.Default.Replay, "Reassemble", 1), Triple(Icons.Default.Inventory2, "Parts & tools", 2)).forEach { (icon, title, index) ->
+                    Tab(selected = tab == index, onClick = { tab = index }, text = {
+                        Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Icon(icon, null, modifier = Modifier.size(19.dp))
+                            Text(title, maxLines = 1, style = MaterialTheme.typography.labelSmall)
+                        }
                     })
                 }
             }
@@ -135,8 +140,8 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(if (rebuilding) "Reassembly checklist" else "Disassembly guide",
-                            style = MaterialTheme.typography.titleLarge)
-                        Text(if (rebuilding) "Work backwards through your photos" else "Capture each step as you take it apart",
+                            style = MaterialTheme.typography.headlineSmall)
+                        Text(if (rebuilding) "Work backwards through your photos" else "Document each stage as you take it apart",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.large) {
@@ -165,10 +170,11 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
                     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
                         Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Your repair starts here", style = MaterialTheme.typography.titleMedium)
+                            Icon(Icons.Default.PhotoCamera, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
+                            Text("Start with a photo", style = MaterialTheme.typography.titleMedium)
                             Text("Take a photo before removing the first part. Add more photos as you go, so you can follow the process in reverse later.",
                                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Button(onClick = { capture(0L) }) { Text("Photograph first step") }
+                            Button(onClick = { capture(0L) }) { Icon(Icons.Default.AddAPhoto, null); Spacer(Modifier.width(8.dp)); Text("Photograph first step") }
                         }
                     }
                 }
