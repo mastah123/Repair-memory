@@ -15,6 +15,16 @@ interface RepairDao {
     suspend fun audioForRepair(repairId: Long): List<String>
     @Query("UPDATE Step SET audio = :audio WHERE id = :stepId") suspend fun setAudio(stepId: Long, audio: String)
     @Update suspend fun update(photo: Photo)
+    @Query("""SELECT * FROM Repair WHERE instr(lower(name), lower(:text)) > 0
+        OR id IN (SELECT repairId FROM Step WHERE instr(lower(note || ' ' || label), lower(:text)) > 0)
+        OR id IN (SELECT repairId FROM Item WHERE instr(lower(name), lower(:text)) > 0)
+        ORDER BY id DESC""")
+    fun search(text: String): Flow<List<Repair>>
+    @Query("SELECT * FROM Item WHERE repairId = :repairId ORDER BY tool, id")
+    fun items(repairId: Long): Flow<List<Item>>
+    @Insert suspend fun insert(item: Item)
+    @Update suspend fun update(item: Item)
+    @Delete suspend fun delete(item: Item)
     @Insert suspend fun insert(repair: Repair): Long
     @Insert suspend fun insert(step: Step): Long
     @Insert suspend fun insert(photo: Photo)

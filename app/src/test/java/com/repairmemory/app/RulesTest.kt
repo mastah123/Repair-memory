@@ -13,5 +13,9 @@ class RulesTest {
         assertEquals(marks, decodeMarks(encodeMarks(marks)))
         assertTrue(decodeMarks("").isEmpty())
     }
+    @Test fun unsafeBackupEntriesAreRejected() {
+        assertTrue(isMediaEntry("media/ab-12.jpg"))
+        assertFalse(isMediaEntry("media/../x.jpg"))
+    }
     @Test fun reassemblyIsReversed() = assertEquals(listOf(3, 2, 1), reassemblyOrder(listOf(1, 2, 3)))
 }

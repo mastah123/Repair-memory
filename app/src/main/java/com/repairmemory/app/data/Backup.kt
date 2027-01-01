@@ -1,0 +1,107 @@
+package com.repairmemory.app.data
+
+import androidx.room.withTransaction
+import com.repairmemory.app.isMediaEntry
+import kotlinx.coroutines.flow.first
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.io.InputStream
+import java.io.OutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
+
+/** Zip layout: data.json plus media/<file name>. Import only adds, never overwrites. */
+class Backup(private val db: AppDatabase, private val store: PhotoStore) {
+    private val dao = db.dao()
+
+    suspend fun export(out: OutputStream) = ZipOutputStream(out).use { zip ->
+        val media = mutableListOf<String>()
+        val repairs = JSONArray()
+        dao.repairs().first().reversed().forEach { r ->
+            val steps = JSONArray()
+            dao.steps(r.id).first().forEach { (s, photos) ->
+                val list = JSONArray()
+                photos.forEach {
+                    media += it.file
+                    list.put(JSONObject().put("file", it.file).put("marks", it.marks))
+                }
+                if (s.audio.isNotEmpty()) media += s.audio
+                steps.put(
+                    JSONObject().put("note", s.note).put("label", s.label).put("done", s.done)
+                        .put("warning", s.warning).put("audio", s.audio).put("photos", list)
+                )
+            }
+            val items = JSONArray()
+            dao.items(r.id).first().forEach {
+                items.put(JSONObject().put("name", it.name).put("tool", it.tool).put("checked", it.checked))
+            }
+            repairs.put(
+                JSONObject().put("name", r.name).put("done", r.done).put("steps", steps).put("items", items)
+            )
+        }
+        zip.putNextEntry(ZipEntry("data.json"))
+        zip.write(JSONObject().put("version", 1).put("repairs", repairs).toString().toByteArray())
+        media.map(store::file).filter { it.exists() }.forEach { file ->
+            zip.putNextEntry(ZipEntry("media/${file.name}"))
+            file.inputStream().use { it.copyTo(zip) }
+        }
+    }
+
+    /** Returns the number of repairs added. Throws if the file is not a valid backup. */
+    suspend fun import(input: InputStream): Int {
+        val names = mutableMapOf<String, String>()
+        var json: String? = null
+        try {
+            ZipInputStream(input).use { zip ->
+                generateSequence { zip.nextEntry }.forEach { entry ->
+                    if (entry.name == "data.json") json = zip.readBytes().decodeToString()
+                    else if (isMediaEntry(entry.name)) {
+                        val old = entry.name.removePrefix("media/")
+                        val name = store.newName().substringBeforeLast('.') + "." + old.substringAfterLast('.')
+                        names[old] = name
+                        store.file(name).outputStream().use { zip.copyTo(it) }
+                    }
+                }
+            }
+            val root = JSONObject(requireNotNull(json))
+            require(root.getInt("version") == 1)
+            return db.withTransaction { insert(root.getJSONArray("repairs"), names) }
+        } catch (e: Exception) {
+            store.delete(names.values.toList())
+            throw e
+        }
+    }
+
+    private suspend fun insert(repairs: JSONArray, names: Map<String, String>): Int {
+        repairs.objects().forEach { r ->
+            val repairId = dao.insert(Repair(name = r.getString("name"), done = r.getBoolean("done")))
+            r.getJSONArray("steps").objects().forEach { s ->
+                val stepId = dao.insert(
+                    Step(
+                        repairId = repairId, note = s.getString("note"), label = s.getString("label"),
+                        done = s.getBoolean("done"), warning = s.getBoolean("warning"),
+                        audio = names[s.getString("audio")].orEmpty()
+                    )
+                )
+                s.getJSONArray("photos").objects().forEach { p ->
+                    names[p.getString("file")]?.let {
+                        dao.insert(Photo(stepId = stepId, file = it, marks = p.getString("marks")))
+                    }
+                }
+            }
+            r.getJSONArray("items").objects().forEach {
+                dao.insert(
+                    Item(
+                        repairId = repairId, name = it.getString("name"),
+                        tool = it.getBoolean("tool"), checked = it.getBoolean("checked")
+                    )
+                )
+            }
+        }
+        return repairs.length()
+    }
+
+    private fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }
+}

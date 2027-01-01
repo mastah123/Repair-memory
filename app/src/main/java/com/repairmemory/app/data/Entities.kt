@@ -3,7 +3,7 @@ package com.repairmemory.app.data
 import androidx.room.*
 
 @Entity
-data class Repair(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String)
+data class Repair(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String, val done: Boolean = false)
 
 @Entity(
     foreignKeys = [ForeignKey(Repair::class, ["id"], ["repairId"], onDelete = ForeignKey.CASCADE)],
@@ -28,4 +28,17 @@ data class Photo(@PrimaryKey(autoGenerate = true) val id: Long = 0, val stepId: 
 data class StepWithPhotos(
     @Embedded val step: Step,
     @Relation(parentColumn = "id", entityColumn = "stepId") val photos: List<Photo>
+)
+
+/** A part or tool needed for a repair. */
+@Entity(
+    foreignKeys = [ForeignKey(Repair::class, ["id"], ["repairId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("repairId")]
+)
+data class Item(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val repairId: Long,
+    val name: String,
+    val tool: Boolean,
+    val checked: Boolean = false
 )

@@ -30,8 +30,8 @@ class MainActivity : ComponentActivity() {
                     RepairListScreen(model, repairs) { openId = it }
                 } else {
                     BackHandler { openId = null }
-                    val name = repairs.firstOrNull { it.id == id }?.name.orEmpty()
-                    StepsScreen(model, id, name) { openId = null }
+                    val repair = repairs.firstOrNull { it.id == id }
+                    StepsScreen(model, id, repair) { openId = null }
                 }
             }
         }

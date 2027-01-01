@@ -20,15 +20,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.repairmemory.app.RepairViewModel
+import com.repairmemory.app.data.Repair
 import com.repairmemory.app.data.StepWithPhotos
 import com.repairmemory.app.reassemblyOrder
 
 @Composable
-fun StepsScreen(model: RepairViewModel, repairId: Long, name: String, onBack: () -> Unit) {
+fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack: () -> Unit) {
     val context = LocalContext.current
     val flow = remember(repairId) { model.steps(repairId) }
     val steps by flow.collectAsState(initial = emptyList())
-    var rebuilding by rememberSaveable(repairId) { mutableStateOf(false) }
+    var tab by rememberSaveable(repairId) { mutableIntStateOf(0) }
+    val rebuilding = tab == 1
     var pendingFile by rememberSaveable { mutableStateOf("") }
     var pendingStep by rememberSaveable { mutableLongStateOf(0L) }
     var editing by remember { mutableStateOf<StepWithPhotos?>(null) }
@@ -76,22 +78,32 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, name: String, onBack: ()
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text(name) }, navigationIcon = { TextButton(onBack) { Text("Back") } })
+            TopAppBar(
+                title = { Text(repair?.name.orEmpty()) },
+                navigationIcon = { TextButton(onBack) { Text("Back") } },
+                actions = {
+                    repair?.let { r ->
+                        TextButton({ model.setDone(r, !r.done) }) { Text(if (r.done) "Reopen" else "Mark done") }
+                    }
+                }
+            )
         },
         floatingActionButton = {
-            if (!rebuilding) ExtendedFloatingActionButton({ capture(0L) }) { Text("Photograph step") }
+            if (tab == 0) ExtendedFloatingActionButton({ capture(0L) }) { Text("Photograph step") }
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            TabRow(if (rebuilding) 1 else 0) {
-                Tab(!rebuilding, { rebuilding = false }, text = { Text("Take apart") })
-                Tab(rebuilding, { rebuilding = true }, text = { Text("Reassemble") })
+            TabRow(tab) {
+                listOf("Take apart", "Reassemble", "Parts & tools").forEachIndexed { i, title ->
+                    Tab(tab == i, { tab = i }, text = { Text(title) })
+                }
             }
             if (rebuilding && steps.isNotEmpty()) Row(Modifier.padding(horizontal = 16.dp)) {
                 Text("${steps.count { it.step.done }} of ${steps.size} done", Modifier.weight(1f).padding(top = 12.dp))
                 TextButton({ model.resetDone(repairId) }) { Text("Start over") }
             }
-            LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 88.dp)) {
+            if (tab == 2) PartsList(model, repairId)
+            else LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 88.dp)) {
                 if (steps.isEmpty()) item { Text("No steps yet.", Modifier.padding(16.dp)) }
                 items(if (rebuilding) reassemblyOrder(steps) else steps, key = { it.step.id }) { item ->
                     StepCard(

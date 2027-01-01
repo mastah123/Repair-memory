@@ -10,3 +10,16 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         db.execSQL("ALTER TABLE Photo ADD COLUMN marks TEXT NOT NULL DEFAULT ''")
     }
 }
+
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE Repair ADD COLUMN done INTEGER NOT NULL DEFAULT 0")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `Item` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`repairId` INTEGER NOT NULL, `name` TEXT NOT NULL, `tool` INTEGER NOT NULL, " +
+                "`checked` INTEGER NOT NULL, FOREIGN KEY(`repairId`) REFERENCES `Repair`(`id`) " +
+                "ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_Item_repairId` ON `Item` (`repairId`)")
+    }
+}

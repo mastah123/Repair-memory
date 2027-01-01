@@ -1,6 +1,10 @@
 package com.repairmemory.app
 
 import android.app.Application
+import android.net.Uri
+import androidx.compose.runtime.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
@@ -8,12 +12,47 @@ import com.repairmemory.app.data.*
 import kotlinx.coroutines.launch
 
 class RepairViewModel(app: Application) : AndroidViewModel(app) {
-    private val dao = Room.databaseBuilder(app, AppDatabase::class.java, "repairs.db")
-        .addMigrations(MIGRATION_1_2).build().dao()
+    private val db = Room.databaseBuilder(app, AppDatabase::class.java, "repairs.db")
+        .addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+    private val dao = db.dao()
     val photos = PhotoStore(app)
     val audio = AudioNotes(app)
     val repairs = dao.repairs()
     fun steps(repairId: Long) = dao.steps(repairId)
+
+    private val backup = Backup(db, photos)
+    var busy by mutableStateOf(false)
+        private set
+    var message by mutableStateOf<String?>(null)
+
+    fun export(uri: Uri) = transfer("Backup saved", "Couldn't save the backup") {
+        val out = requireNotNull(getApplication<Application>().contentResolver.openOutputStream(uri, "wt"))
+        backup.export(out)
+    }
+    fun import(uri: Uri) = transfer("Backup imported", "Couldn't import that file") {
+        backup.import(requireNotNull(getApplication<Application>().contentResolver.openInputStream(uri)))
+    }
+    private fun transfer(success: String, failure: String, block: suspend () -> Unit) {
+        if (busy) return
+        busy = true
+        stopAudio()
+        viewModelScope.launch {
+            message = try {
+                withContext(Dispatchers.IO) { block() }
+                success
+            } catch (e: Exception) {
+                failure
+            }
+            busy = false
+        }
+    }
+
+    fun search(text: String) = dao.search(text)
+    fun items(repairId: Long) = dao.items(repairId)
+    fun addItem(item: Item) = launch { dao.insert(item) }
+    fun update(item: Item) = launch { dao.update(item) }
+    fun delete(item: Item) = launch { dao.delete(item) }
+    fun setDone(repair: Repair, done: Boolean) = launch { dao.update(repair.copy(done = done)) }
 
     fun addRepair(name: String) = launch { dao.insert(Repair(name = name)) }
     fun rename(repair: Repair, name: String) = launch { dao.update(repair.copy(name = name)) }

@@ -1,4 +1,4 @@
-# Manual test checklist (0.2.0)
+# Manual test checklist (0.3.0)
 - [ ] Create, rename, delete a repair; a blank name can't be saved
 - [ ] Photograph 3 steps; cancelling the camera adds nothing
 - [ ] Add a second photo to a step; photos are upright
@@ -12,3 +12,8 @@
 - [ ] Record, play and remove a voice note; deny the microphone once
 - [ ] Leave the app while recording; the note is saved
 - [ ] Flag a step; the warning shows in Reassemble
+- [ ] Update over 0.2.0: repairs, marks and voice notes remain
+- [ ] Search by name, note and part; filter by status; mark done and reopen
+- [ ] Add, check and remove a part and a tool
+- [ ] Export, uninstall, reinstall, import: everything returns
+- [ ] Import a random zip: an error shows and nothing is added
