@@ -6,7 +6,6 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -14,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.repairmemory.app.RepairViewModel
@@ -39,11 +39,15 @@ fun RepairListScreen(model: RepairViewModel, repairs: List<Repair>, onOpen: (Lon
             model.message = null
         }
     }
+    val reminder = rememberReminderAction()
     Scaffold(
         topBar = {
             TopAppBar(title = { Text("Repair Memory") }, actions = {
-                TextButton({ export.launch("repair-memory-backup.zip") }, enabled = !model.busy) { Text("Export") }
-                TextButton({ import.launch(arrayOf("application/zip")) }, enabled = !model.busy) { Text("Import") }
+                OverflowMenu("More options", listOf(
+                    MenuAction("Export backup", !model.busy) { export.launch("repair-memory-backup.zip") },
+                    MenuAction("Import backup", !model.busy) { import.launch(arrayOf("application/zip")) },
+                    reminder
+                ))
             })
         },
         floatingActionButton = {
@@ -53,7 +57,6 @@ fun RepairListScreen(model: RepairViewModel, repairs: List<Repair>, onOpen: (Lon
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 88.dp)) {
             item {
                 Column(Modifier.padding(horizontal = 16.dp)) {
-                    ReminderSwitch()
                     if (model.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                     OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(),
                         label = { Text("Search repairs, notes, parts") }, singleLine = true)
@@ -71,17 +74,23 @@ fun RepairListScreen(model: RepairViewModel, repairs: List<Repair>, onOpen: (Lon
                 Text("No repairs yet. Tap New repair before you remove the first screw.", Modifier.padding(16.dp))
             }
             items(shown, key = { it.id }) { repair ->
-                ListItem(
-                    headlineContent = { Text(repair.name) },
-                    supportingContent = { Text(if (repair.done) "Done" else "In progress") },
-                    modifier = Modifier.clickable { onOpen(repair.id) },
-                    trailingContent = {
-                        Row {
-                            TextButton({ renaming = repair }) { Text("Rename") }
-                            TextButton({ deleting = repair }) { Text("Delete") }
+                Card(
+                    onClick = { onOpen(repair.id) },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+                ) {
+                    Row(Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(repair.name, style = MaterialTheme.typography.titleMedium)
+                            Text(if (repair.done) "Done" else "In progress",
+                                style = MaterialTheme.typography.bodySmall)
                         }
+                        OverflowMenu("Options for ${repair.name}", listOf(
+                            MenuAction("Rename") { renaming = repair },
+                            MenuAction("Delete") { deleting = repair }
+                        ))
                     }
-                )
+                }
             }
         }
     }

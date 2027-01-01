@@ -98,8 +98,12 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
                 navigationIcon = { TextButton(onBack) { Text("Back") } },
                 actions = {
                     repair?.let { r ->
-                        TextButton({ pdf.launch("repair-${r.id}.pdf") }, enabled = !model.busy) { Text("PDF") }
-                        TextButton({ model.setDone(r, !r.done) }) { Text(if (r.done) "Reopen" else "Mark done") }
+                        OverflowMenu("Repair options", listOf(
+                            MenuAction(if (r.done) "Reopen repair" else "Mark repair done") {
+                                model.setDone(r, !r.done)
+                            },
+                            MenuAction("Export PDF", !model.busy) { pdf.launch("repair-${r.id}.pdf") }
+                        ))
                     }
                 }
             )

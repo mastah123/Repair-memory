@@ -19,4 +19,4 @@ Kotlin, Jetpack Compose, Room, GitHub Actions. Android 8.0+.
 ## Build
 Add the secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`, then push to `master`. Download the APK from the workflow run.
 
-Version 0.4.0 · [Changelog](CHANGELOG.md) · [Testing](docs/TESTING.md) · [MIT license](LICENSE)
+Version 0.4.1 · [Changelog](CHANGELOG.md) · [Testing](docs/TESTING.md) · [MIT license](LICENSE)

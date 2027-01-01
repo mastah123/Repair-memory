@@ -1,6 +1,11 @@
 # Changelog
 Format: Keep a Changelog. Versioning: Semantic Versioning.
 
+## [0.4.1] - 2027-01-01
+### Fixed
+- Buttons used a purple that didn't match the theme
+- Crowded actions moved into menus; repairs shown as cards
+
 ## [0.4.0] - 2027-01-01
 ### Added
 - Rebuild photos to compare with teardown photos
