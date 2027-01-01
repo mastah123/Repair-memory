@@ -109,25 +109,73 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
             )
         },
         floatingActionButton = {
-            if (tab == 0) ExtendedFloatingActionButton({ capture(0L) }) { Text("Photograph step") }
+            if (tab == 0 && steps.isNotEmpty()) ExtendedFloatingActionButton(
+                onClick = { capture(0L) },
+                icon = { Text("＋", style = MaterialTheme.typography.titleLarge) },
+                text = { Text(if (steps.isEmpty()) "Add first step" else "Add step") }
+            )
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            TabRow(tab) {
+            TabRow(
+                selectedTabIndex = tab,
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.primary
+            ) {
                 listOf("Take apart", "Reassemble", "Parts & tools").forEachIndexed { i, title ->
-                    Tab(tab == i, { tab = i }, text = { Text(title) })
+                    Tab(selected = tab == i, onClick = { tab = i }, text = {
+                        Text(title, maxLines = 1, style = MaterialTheme.typography.labelLarge)
+                    })
                 }
             }
-            if (rebuilding && steps.isNotEmpty()) Row(Modifier.padding(horizontal = 16.dp)) {
-                Text("${steps.count { it.step.done }} of ${steps.size} done", Modifier.weight(1f).padding(top = 12.dp))
-                TextButton({ model.resetDone(repairId) }) { Text("Start over") }
+            if (tab != 2) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 8.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(if (rebuilding) "Reassembly checklist" else "Disassembly guide",
+                            style = MaterialTheme.typography.titleLarge)
+                        Text(if (rebuilding) "Work backwards through your photos" else "Capture each step as you take it apart",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.large) {
+                        Text("${steps.size} ${if (steps.size == 1) "STEP" else "STEPS"}",
+                            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                    }
+                }
+            }
+            if (rebuilding && steps.isNotEmpty()) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("${steps.count { it.step.done }} of ${steps.size} completed", style = MaterialTheme.typography.labelLarge)
+                        LinearProgressIndicator(
+                            progress = { steps.count { it.step.done }.toFloat() / steps.size.toFloat() },
+                            Modifier.fillMaxWidth().padding(top = 6.dp)
+                        )
+                    }
+                    TextButton({ model.resetDone(repairId) }) { Text("Reset") }
+                }
             }
             if (tab == 2) PartsList(model, repairId)
-            else LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 88.dp)) {
-                if (steps.isEmpty()) item { Text("No steps yet.", Modifier.padding(16.dp)) }
-                items(if (rebuilding) reassemblyOrder(steps) else steps, key = { it.step.id }) { item ->
+            else LazyColumn(state = listState, contentPadding = PaddingValues(top = 4.dp, bottom = 104.dp)) {
+                if (steps.isEmpty()) item {
+                    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+                        Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Your repair starts here", style = MaterialTheme.typography.titleMedium)
+                            Text("Take a photo before removing the first part. Add more photos as you go, so you can follow the process in reverse later.",
+                                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Button(onClick = { capture(0L) }) { Text("Photograph first step") }
+                        }
+                    }
+                }
+                items((if (rebuilding) reassemblyOrder(steps) else steps).withIndex().toList(), key = { it.value.step.id }) { indexed ->
+                    val item = indexed.value
                     StepCard(
-                        number = steps.indexOf(item) + 1, item = item, store = model.photos,
+                        number = indexed.index + 1, item = item, store = model.photos,
                         rebuilding = rebuilding,
                         recording = model.audio.recordingStep == item.step.id,
                         playing = item.step.audio.isNotEmpty() && model.audio.playing == item.step.audio,
