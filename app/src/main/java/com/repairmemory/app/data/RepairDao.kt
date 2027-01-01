@@ -1,0 +1,22 @@
+package com.repairmemory.app.data
+
+import androidx.room.*
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface RepairDao {
+    @Query("SELECT * FROM Repair ORDER BY id DESC") fun repairs(): Flow<List<Repair>>
+    @Transaction
+    @Query("SELECT * FROM Step WHERE repairId = :repairId ORDER BY id")
+    fun steps(repairId: Long): Flow<List<StepWithPhotos>>
+    @Query("SELECT file FROM Photo WHERE stepId IN (SELECT id FROM Step WHERE repairId = :repairId)")
+    suspend fun filesForRepair(repairId: Long): List<String>
+    @Insert suspend fun insert(repair: Repair): Long
+    @Insert suspend fun insert(step: Step): Long
+    @Insert suspend fun insert(photo: Photo)
+    @Update suspend fun update(repair: Repair)
+    @Update suspend fun update(step: Step)
+    @Delete suspend fun delete(repair: Repair)
+    @Delete suspend fun delete(step: Step)
+    @Query("UPDATE Step SET done = 0 WHERE repairId = :repairId") suspend fun resetDone(repairId: Long)
+}
