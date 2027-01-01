@@ -1,4 +1,4 @@
-# Manual test checklist (0.3.0)
+# Manual test checklist (0.4.0)
 - [ ] Create, rename, delete a repair; a blank name can't be saved
 - [ ] Photograph 3 steps; cancelling the camera adds nothing
 - [ ] Add a second photo to a step; photos are upright
@@ -17,3 +17,8 @@
 - [ ] Add, check and remove a part and a tool
 - [ ] Export, uninstall, reinstall, import: everything returns
 - [ ] Import a random zip: an error shows and nothing is added
+- [ ] Update over 0.3.0: all data remains
+- [ ] Take and retake a rebuild photo; it survives export and import
+- [ ] Export a PDF with long notes, portrait photos and marks
+- [ ] Switch the reminder on and off; deny notifications once
+- [ ] Force the job: adb shell cmd jobscheduler run -f com.repairmemory.app 1

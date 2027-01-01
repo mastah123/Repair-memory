@@ -4,16 +4,15 @@ import android.app.Application
 import android.net.Uri
 import androidx.compose.runtime.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.room.Room
 import com.repairmemory.app.data.*
 import kotlinx.coroutines.launch
 
 class RepairViewModel(app: Application) : AndroidViewModel(app) {
-    private val db = Room.databaseBuilder(app, AppDatabase::class.java, "repairs.db")
-        .addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+    private val db = AppDatabase.get(app)
     private val dao = db.dao()
     val photos = PhotoStore(app)
     val audio = AudioNotes(app)
@@ -54,11 +53,24 @@ class RepairViewModel(app: Application) : AndroidViewModel(app) {
     fun delete(item: Item) = launch { dao.delete(item) }
     fun setDone(repair: Repair, done: Boolean) = launch { dao.update(repair.copy(done = done)) }
 
+    fun saveRebuild(stepId: Long, file: String) = launch {
+        val old = dao.rebuildOf(stepId).orEmpty()
+        dao.setRebuild(stepId, file)
+        photos.delete(listOf(old))
+    }
+    fun exportPdf(repair: Repair, uri: Uri) = transfer("PDF saved", "Couldn't save the PDF") {
+        val out = requireNotNull(getApplication<Application>().contentResolver.openOutputStream(uri, "wt"))
+        val steps = dao.steps(repair.id).first()
+        val items = dao.items(repair.id).first()
+        out.use { PdfExport(photos).write(repair, steps, items, it) }
+    }
+
     fun addRepair(name: String) = launch { dao.insert(Repair(name = name)) }
     fun rename(repair: Repair, name: String) = launch { dao.update(repair.copy(name = name)) }
     fun delete(repair: Repair) = launch {
         stopAudio()
-        val files = dao.filesForRepair(repair.id) + dao.audioForRepair(repair.id)
+        val files = dao.filesForRepair(repair.id) + dao.audioForRepair(repair.id) +
+            dao.rebuildForRepair(repair.id)
         dao.delete(repair)
         photos.delete(files)
     }
@@ -72,7 +84,7 @@ class RepairViewModel(app: Application) : AndroidViewModel(app) {
     fun delete(item: StepWithPhotos) = launch {
         dao.delete(item.step)
         audio.stopPlaying()
-        photos.delete(item.photos.map { it.file } + item.step.audio)
+        photos.delete(item.photos.map { it.file } + item.step.audio + item.step.rebuild)
     }
     fun update(photo: Photo) = launch { dao.update(photo) }
     fun stopAudio() {

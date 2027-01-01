@@ -25,6 +25,11 @@ interface RepairDao {
     @Insert suspend fun insert(item: Item)
     @Update suspend fun update(item: Item)
     @Delete suspend fun delete(item: Item)
+    @Query("SELECT rebuild FROM Step WHERE repairId = :repairId AND rebuild != ''")
+    suspend fun rebuildForRepair(repairId: Long): List<String>
+    @Query("UPDATE Step SET rebuild = :file WHERE id = :stepId") suspend fun setRebuild(stepId: Long, file: String)
+    @Query("SELECT rebuild FROM Step WHERE id = :stepId") suspend fun rebuildOf(stepId: Long): String?
+    @Query("SELECT COUNT(*) FROM Repair WHERE done = 0") suspend fun unfinishedCount(): Int
     @Insert suspend fun insert(repair: Repair): Long
     @Insert suspend fun insert(step: Step): Long
     @Insert suspend fun insert(photo: Photo)

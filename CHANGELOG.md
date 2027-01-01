@@ -1,6 +1,12 @@
 # Changelog
 Format: Keep a Changelog. Versioning: Semantic Versioning.
 
+## [0.4.0] - 2027-01-01
+### Added
+- Rebuild photos to compare with teardown photos
+- PDF export of a repair
+- Optional weekly reminder for unfinished repairs
+
 ## [0.3.0] - 2027-01-01
 ### Added
 - Search and repair status filter

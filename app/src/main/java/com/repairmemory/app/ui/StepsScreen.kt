@@ -7,6 +7,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.activity.result.contract.ActivityResultContracts.TakePicture
 import androidx.compose.foundation.layout.*
@@ -33,14 +34,18 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
     val rebuilding = tab == 1
     var pendingFile by rememberSaveable { mutableStateOf("") }
     var pendingStep by rememberSaveable { mutableLongStateOf(0L) }
+    var pendingRebuild by rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf<StepWithPhotos?>(null) }
     var deleting by remember { mutableStateOf<StepWithPhotos?>(null) }
 
     val camera = rememberLauncherForActivityResult(TakePicture()) { saved ->
-        if (saved) model.savePhoto(repairId, pendingStep, pendingFile)
-        else model.photos.delete(listOf(pendingFile))
+        if (saved) {
+            if (pendingRebuild) model.saveRebuild(pendingStep, pendingFile)
+            else model.savePhoto(repairId, pendingStep, pendingFile)
+        } else model.photos.delete(listOf(pendingFile))
     }
-    fun capture(stepId: Long) {
+    fun capture(stepId: Long, rebuild: Boolean = false) {
+        pendingRebuild = rebuild
         pendingStep = stepId
         pendingFile = model.photos.newName()
         try {
@@ -71,6 +76,16 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
         else microphone.launch(Manifest.permission.RECORD_AUDIO)
     }
 
+    val pdf = rememberLauncherForActivityResult(CreateDocument("application/pdf")) { uri ->
+        if (uri != null && repair != null) model.exportPdf(repair, uri)
+    }
+    LaunchedEffect(model.message) {
+        model.message?.let {
+            toast(it)
+            model.message = null
+        }
+    }
+
     steps.flatMap { it.photos }.firstOrNull { it.id == viewing }?.let { photo ->
         PhotoViewer(photo, model.photos.file(photo.file), { model.update(it) }) { viewing = null }
         return
@@ -83,6 +98,7 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
                 navigationIcon = { TextButton(onBack) { Text("Back") } },
                 actions = {
                     repair?.let { r ->
+                        TextButton({ pdf.launch("repair-${r.id}.pdf") }, enabled = !model.busy) { Text("PDF") }
                         TextButton({ model.setDone(r, !r.done) }) { Text(if (r.done) "Reopen" else "Mark done") }
                     }
                 }
@@ -112,6 +128,7 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
                         recording = model.audio.recordingStep == item.step.id,
                         playing = item.step.audio.isNotEmpty() && model.audio.playing == item.step.audio,
                         onOpenPhoto = { model.stopAudio(); viewing = it },
+                        onRebuild = { capture(item.step.id, true) },
                         onRecord = { toggleRecording(item.step.id) },
                         onPlay = {
                             if (model.audio.playing == item.step.audio) model.audio.stopPlaying()

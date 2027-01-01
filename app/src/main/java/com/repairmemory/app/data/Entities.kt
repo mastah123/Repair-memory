@@ -16,7 +16,8 @@ data class Step(
     val label: String = "",
     val done: Boolean = false,
     val warning: Boolean = false,
-    val audio: String = ""
+    val audio: String = "",
+    val rebuild: String = ""
 )
 
 @Entity(

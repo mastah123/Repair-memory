@@ -28,9 +28,10 @@ class Backup(private val db: AppDatabase, private val store: PhotoStore) {
                     list.put(JSONObject().put("file", it.file).put("marks", it.marks))
                 }
                 if (s.audio.isNotEmpty()) media += s.audio
+                if (s.rebuild.isNotEmpty()) media += s.rebuild
                 steps.put(
                     JSONObject().put("note", s.note).put("label", s.label).put("done", s.done)
-                        .put("warning", s.warning).put("audio", s.audio).put("photos", list)
+                        .put("warning", s.warning).put("audio", s.audio).put("rebuild", s.rebuild).put("photos", list)
                 )
             }
             val items = JSONArray()
@@ -82,7 +83,8 @@ class Backup(private val db: AppDatabase, private val store: PhotoStore) {
                     Step(
                         repairId = repairId, note = s.getString("note"), label = s.getString("label"),
                         done = s.getBoolean("done"), warning = s.getBoolean("warning"),
-                        audio = names[s.getString("audio")].orEmpty()
+                        audio = names[s.getString("audio")].orEmpty(),
+                        rebuild = names[s.optString("rebuild")].orEmpty()
                     )
                 )
                 s.getJSONArray("photos").objects().forEach { p ->

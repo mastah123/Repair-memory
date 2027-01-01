@@ -53,6 +53,7 @@ fun RepairListScreen(model: RepairViewModel, repairs: List<Repair>, onOpen: (Lon
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 88.dp)) {
             item {
                 Column(Modifier.padding(horizontal = 16.dp)) {
+                    ReminderSwitch()
                     if (model.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                     OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(),
                         label = { Text("Search repairs, notes, parts") }, singleLine = true)
