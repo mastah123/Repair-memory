@@ -45,6 +45,7 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
     var pendingRebuild by rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf<StepWithPhotos?>(null) }
     var confirming by remember { mutableStateOf<StepWithPhotos?>(null) }
+    var describing by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<StepWithPhotos?>(null) }
 
     val camera = rememberLauncherForActivityResult(TakePicture()) { saved ->
@@ -117,6 +118,7 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
                 actions = {
                     repair?.let { r ->
                         OverflowMenu("Repair options", listOf(
+                            MenuAction("Device details") { describing = true },
                             MenuAction(if (r.done) "Reopen repair" else "Mark repair done") {
                                 model.setDone(r, !r.done)
                             },
@@ -250,5 +252,6 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
             dismissButton = { TextButton({ confirming = null }) { Text("Check again") } }
         )
     }
+    if (describing && repair != null) DeviceDialog(repair, { describing = false }) { model.save(it) }
     deleting?.let { d -> ConfirmDialog("Delete this step?", { deleting = null }) { model.delete(d) } }
 }

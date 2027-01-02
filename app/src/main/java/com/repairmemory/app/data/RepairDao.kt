@@ -15,10 +15,10 @@ interface RepairDao {
     suspend fun audioForRepair(repairId: Long): List<String>
     @Query("UPDATE Step SET audio = :audio WHERE id = :stepId") suspend fun setAudio(stepId: Long, audio: String)
     @Update suspend fun update(photo: Photo)
-    @Query("""SELECT * FROM Repair WHERE instr(lower(name), lower(:text)) > 0
+    @Query("""SELECT * FROM Repair WHERE instr(lower(name || ' ' || maker || ' ' || model || ' ' || serial || ' ' || category || ' ' || initialCondition || ' ' || finalCondition), lower(:text)) > 0
         OR id IN (SELECT repairId FROM Step WHERE instr(lower(note || ' ' || label), lower(:text)) > 0)
         OR id IN (SELECT repairId FROM Item WHERE instr(lower(name || ' ' || details || ' ' || notes), lower(:text)) > 0)
-        OR id IN (SELECT repairId FROM LogEntry WHERE instr(lower(title || ' ' || details || ' ' || component || ' ' || location), lower(:text)) > 0)
+        OR id IN (SELECT repairId FROM LogEntry WHERE instr(lower(category || ' ' || expected || ' ' || actual || ' ' || unit || ' ' || title || ' ' || details || ' ' || component || ' ' || location), lower(:text)) > 0)
         ORDER BY id DESC""")
     fun search(text: String): Flow<List<Repair>>
     @Query("SELECT * FROM Item WHERE repairId = :repairId ORDER BY tool, id")
@@ -31,6 +31,7 @@ interface RepairDao {
     @Update suspend fun update(entry: LogEntry)
     @Delete suspend fun delete(entry: LogEntry)
     @Query("UPDATE LogEntry SET linkId = 0 WHERE linkId = :id") suspend fun unlinkEntries(id: Long)
+    @Query("SELECT * FROM LogEntry ORDER BY time DESC") fun history(): Flow<List<LogEntry>>
     @Insert suspend fun insert(item: Item)
     @Update suspend fun update(item: Item)
     @Delete suspend fun delete(item: Item)
@@ -38,7 +39,7 @@ interface RepairDao {
     suspend fun rebuildForRepair(repairId: Long): List<String>
     @Query("UPDATE Step SET rebuild = :file WHERE id = :stepId") suspend fun setRebuild(stepId: Long, file: String)
     @Query("SELECT rebuild FROM Step WHERE id = :stepId") suspend fun rebuildOf(stepId: Long): String?
-    @Query("SELECT COUNT(*) FROM Repair WHERE done = 0") suspend fun unfinishedCount(): Int
+    @Query("SELECT COUNT(*) FROM Repair WHERE status = 'In progress'") suspend fun unfinishedCount(): Int
     @Insert suspend fun insert(repair: Repair): Long
     @Query("SELECT COALESCE(MAX(position), 0) + 1 FROM Step WHERE repairId = :repairId")
     suspend fun nextPosition(repairId: Long): Int

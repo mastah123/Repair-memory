@@ -24,6 +24,11 @@ class PdfExport(private val store: PhotoStore) {
     fun write(repair: Repair, steps: List<StepWithPhotos>, items: List<Item>, entries: List<LogEntry>, out: OutputStream) {
         try {
             text(repair.name, 20f)
+            listOf(
+                "Status" to repair.status, "Category" to repair.category, "Manufacturer" to repair.maker,
+                "Model" to repair.model, "Serial number" to repair.serial,
+                "Initial condition" to repair.initialCondition, "Final condition" to repair.finalCondition
+            ).filter { it.second.isNotEmpty() }.forEach { text("${it.first}: ${it.second}") }
             if (items.isNotEmpty()) text("Parts and tools", 14f)
             items.forEach {
                 val kind = if (it.tool) "Tool" else if (it.screw) "Screw" else "Part"

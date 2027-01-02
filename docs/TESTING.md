@@ -75,3 +75,10 @@ Run these checks on a physical Android device where possible. Test both light an
 - [ ] Add, edit and delete a finding, measurement and action; link an action to a finding
 - [ ] Add camera and gallery photos to an entry
 - [ ] Search finds a component; PDF and backup include diagnostics
+
+## 0.9.0
+- [ ] Update over 0.8.0: completed repairs stay completed
+- [ ] Edit device details; set every status and check each filter
+- [ ] Search by model, serial and a measurement unit
+- [ ] History lists newest first and opens the repair
+- [ ] Export and import keeps details and status

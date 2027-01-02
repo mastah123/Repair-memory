@@ -61,3 +61,16 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_LogEntry_repairId` ON `LogEntry` (`repairId`)")
     }
 }
+
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE Repair ADD COLUMN status TEXT NOT NULL DEFAULT 'In progress'")
+        db.execSQL("UPDATE Repair SET status = 'Completed' WHERE done = 1")
+        listOf("created", "completed").forEach {
+            db.execSQL("ALTER TABLE Repair ADD COLUMN $it INTEGER NOT NULL DEFAULT 0")
+        }
+        listOf("maker", "model", "serial", "category", "initialCondition", "finalCondition").forEach {
+            db.execSQL("ALTER TABLE Repair ADD COLUMN $it TEXT NOT NULL DEFAULT ''")
+        }
+    }
+}

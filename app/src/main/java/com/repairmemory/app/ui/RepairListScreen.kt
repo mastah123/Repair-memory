@@ -2,6 +2,10 @@
 
 package com.repairmemory.app.ui
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import com.repairmemory.app.data.statuses
+
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
@@ -28,14 +32,22 @@ fun RepairListScreen(model: RepairViewModel, repairs: List<Repair>, onOpen: (Lon
     var renaming by remember { mutableStateOf<Repair?>(null) }
     var deleting by remember { mutableStateOf<Repair?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
-    var status by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var status by rememberSaveable { mutableStateOf("All") }
+    var history by rememberSaveable { mutableStateOf(false) }
     val found by remember(query) { model.search(query.trim()) }.collectAsState(initial = emptyList())
-    val shown = found.filter { status == null || it.done == status }
+    val shown = found.filter {
+        if (status == "All") it.status != "Archived" else it.status == status
+    }
     val export = rememberLauncherForActivityResult(CreateDocument("application/zip")) { uri -> uri?.let(model::export) }
     val import = rememberLauncherForActivityResult(OpenDocument()) { uri -> uri?.let(model::import) }
     val context = LocalContext.current
     LaunchedEffect(model.message) { model.message?.let { Toast.makeText(context, it, Toast.LENGTH_LONG).show(); model.message = null } }
     val reminder = rememberReminderAction()
+
+    if (history) {
+        HistoryScreen(model, repairs, onOpen) { history = false }
+        return
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -48,6 +60,7 @@ fun RepairListScreen(model: RepairViewModel, repairs: List<Repair>, onOpen: (Lon
                     }
                 },
                 actions = { OverflowMenu("More options", listOf(
+                    MenuAction("Repair history") { history = true },
                     MenuAction("Export backup", !model.busy) { export.launch("repair-memory-backup.zip") },
                     MenuAction("Import backup", !model.busy) { import.launch(arrayOf("application/zip")) }, reminder
                 )) }
@@ -91,8 +104,8 @@ fun RepairListScreen(model: RepairViewModel, repairs: List<Repair>, onOpen: (Lon
                     singleLine = true, shape = MaterialTheme.shapes.medium, textStyle = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(null to "All", false to "In progress", true to "Completed").forEach { (value, title) ->
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    (listOf("All") + statuses).map { it to it }.forEach { (value, title) ->
                         FilterChip(selected = status == value, onClick = { status = value }, label = { Text(title) },
                             leadingIcon = if (status == value) ({ Icon(Icons.Default.Check, null, Modifier.size(16.dp)) }) else null)
                     }
@@ -124,7 +137,7 @@ fun RepairListScreen(model: RepairViewModel, repairs: List<Repair>, onOpen: (Lon
                             Text(repair.name, style = MaterialTheme.typography.titleMedium)
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Icon(if (repair.done) Icons.Default.CheckCircle else Icons.Default.PendingActions, null, modifier = Modifier.size(14.dp), tint = if (repair.done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(if (repair.done) "Completed" else "In progress", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(listOf(repair.status, repair.maker, repair.model).filter(String::isNotEmpty).joinToString(" · "), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                         Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)

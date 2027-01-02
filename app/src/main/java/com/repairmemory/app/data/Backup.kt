@@ -59,7 +59,13 @@ class Backup(private val db: AppDatabase, private val store: PhotoStore) {
                 )
             }
             repairs.put(
-                JSONObject().put("name", r.name).put("done", r.done).put("steps", steps).put("items", items).put("entries", entries)
+                JSONObject().put("name", r.name).put("done", r.done).put("steps", steps).put("items", items).put("status", r.status).put("created", r.created)
+                    .put("completed", r.completed).put("maker", r.maker)
+                    .put("model", r.model)
+                    .put("serial", r.serial)
+                    .put("category", r.category)
+                    .put("initialCondition", r.initialCondition)
+                    .put("finalCondition", r.finalCondition).put("entries", entries)
             )
         }
         zip.putNextEntry(ZipEntry("data.json"))
@@ -97,7 +103,14 @@ class Backup(private val db: AppDatabase, private val store: PhotoStore) {
 
     private suspend fun insert(repairs: JSONArray, names: Map<String, String>): Int {
         repairs.objects().forEach { r ->
-            val repairId = dao.insert(Repair(name = r.getString("name"), done = r.getBoolean("done")))
+            val repairId = dao.insert(
+                Repair(
+                    name = r.getString("name"), done = r.getBoolean("done"),
+                    status = r.optString("status", if (r.getBoolean("done")) "Completed" else "In progress"),
+                    created = r.optLong("created"), completed = r.optLong("completed"),
+                    maker = r.optString("maker"), model = r.optString("model"), serial = r.optString("serial"), category = r.optString("category"), initialCondition = r.optString("initialCondition"), finalCondition = r.optString("finalCondition")
+                )
+            )
             val stepIds = r.getJSONArray("steps").objects().map { s ->
                 val stepId = dao.insert(
                     Step(

@@ -2,6 +2,15 @@
 
 Format: Keep a Changelog. Versioning: Semantic Versioning.
 
+## [0.9.0] - 2027-01-02
+### Added
+- Device details, condition and repair dates
+- On hold, unsuccessful and archived statuses
+- Repair history and wider search
+### Changed
+- Reminders count only in-progress repairs
+- Archived repairs are hidden from the All filter
+
 ## [0.8.0] - 2027-01-02
 ### Added
 - Diagnose tab with findings, conclusion, measurements and repair actions

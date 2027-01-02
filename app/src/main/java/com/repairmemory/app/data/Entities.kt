@@ -3,7 +3,17 @@ package com.repairmemory.app.data
 import androidx.room.*
 
 @Entity
-data class Repair(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String, val done: Boolean = false)
+data class Repair(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String, val done: Boolean = false,
+    val status: String = "In progress",
+    val created: Long = System.currentTimeMillis(),
+    val completed: Long = 0,
+    val maker: String = "",
+    val model: String = "",
+    val serial: String = "",
+    val category: String = "",
+    val initialCondition: String = "",
+    val finalCondition: String = ""
+)
 
 @Entity(
     foreignKeys = [ForeignKey(Repair::class, ["id"], ["repairId"], onDelete = ForeignKey.CASCADE)],

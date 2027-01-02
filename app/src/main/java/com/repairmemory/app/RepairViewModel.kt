@@ -79,7 +79,8 @@ class RepairViewModel(app: Application) : AndroidViewModel(app) {
             dao.insert(Item(repairId = to, name = it.name, tool = true, notes = it.notes, quantity = it.quantity))
         }
     }
-    fun setDone(repair: Repair, done: Boolean) = launch { dao.update(repair.copy(done = done)) }
+    fun setDone(repair: Repair, done: Boolean) =
+        save(repair.withStatus(if (done) "Completed" else "In progress"))
 
     fun saveRebuild(stepId: Long, file: String) = launch {
         val old = dao.rebuildOf(stepId).orEmpty()
@@ -109,6 +110,8 @@ class RepairViewModel(app: Application) : AndroidViewModel(app) {
         dao.update(entry.copy(photos = (entry.photoList + files).joinToString(";")))
     }
 
+    fun history() = dao.history()
+    fun save(repair: Repair) = launch { dao.update(repair) }
     fun addRepair(name: String) = launch { dao.insert(Repair(name = name)) }
     fun rename(repair: Repair, name: String) = launch { dao.update(repair.copy(name = name)) }
     fun delete(repair: Repair) = launch {
