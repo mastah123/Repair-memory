@@ -112,6 +112,19 @@ class RepairViewModel(app: Application) : AndroidViewModel(app) {
 
     fun history() = dao.history()
     fun save(repair: Repair) = launch { dao.update(repair) }
+    fun exportRepair(repairId: Long, uri: Uri) = transfer("Repair exported", "Couldn't export the repair") {
+        val out = requireNotNull(getApplication<Application>().contentResolver.openOutputStream(uri, "wt"))
+        backup.export(out, repairId)
+    }
+    fun duplicate(repair: Repair, name: String, status: String) =
+        transfer(if (status == "Template") "Template saved" else "Repair created", "Couldn't copy the repair") {
+            duplicateRepair(db, photos, repair, name, status)
+        }
+    fun addDocument(repairId: Long, uri: Uri) = transfer("Document added", "Couldn't add that document") {
+        val (title, file) = requireNotNull(photos.importDocument(uri))
+        dao.insert(LogEntry(repairId = repairId, kind = "Document", category = "Document", title = title, photos = file))
+    }
+
     fun addRepair(name: String) = launch { dao.insert(Repair(name = name)) }
     fun rename(repair: Repair, name: String) = launch { dao.update(repair.copy(name = name)) }
     fun delete(repair: Repair) = launch {

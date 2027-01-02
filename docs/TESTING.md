@@ -82,3 +82,9 @@ Run these checks on a physical Android device where possible. Test both light an
 - [ ] Search by model, serial and a measurement unit
 - [ ] History lists newest first and opens the repair
 - [ ] Export and import keeps details and status
+
+## 0.10.0
+- [ ] Add, open and remove a PDF and an image document
+- [ ] Export one repair and import it; import a pre-0.10.0 backup
+- [ ] A truncated or edited zip is rejected and adds nothing
+- [ ] Duplicate and save as template; deleting the original keeps the copy's files

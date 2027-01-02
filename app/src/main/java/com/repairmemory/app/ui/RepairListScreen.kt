@@ -36,7 +36,7 @@ fun RepairListScreen(model: RepairViewModel, repairs: List<Repair>, onOpen: (Lon
     var history by rememberSaveable { mutableStateOf(false) }
     val found by remember(query) { model.search(query.trim()) }.collectAsState(initial = emptyList())
     val shown = found.filter {
-        if (status == "All") it.status != "Archived" else it.status == status
+        if (status == "All") it.status != "Archived" && it.status != "Template" else it.status == status
     }
     val export = rememberLauncherForActivityResult(CreateDocument("application/zip")) { uri -> uri?.let(model::export) }
     val import = rememberLauncherForActivityResult(OpenDocument()) { uri -> uri?.let(model::import) }
@@ -105,7 +105,7 @@ fun RepairListScreen(model: RepairViewModel, repairs: List<Repair>, onOpen: (Lon
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    (listOf("All") + statuses).map { it to it }.forEach { (value, title) ->
+                    (listOf("All") + statuses + "Template").map { it to it }.forEach { (value, title) ->
                         FilterChip(selected = status == value, onClick = { status = value }, label = { Text(title) },
                             leadingIcon = if (status == value) ({ Icon(Icons.Default.Check, null, Modifier.size(16.dp)) }) else null)
                     }
@@ -141,7 +141,13 @@ fun RepairListScreen(model: RepairViewModel, repairs: List<Repair>, onOpen: (Lon
                             }
                         }
                         Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        OverflowMenu("Options for ${repair.name}", listOf(MenuAction("Rename") { renaming = repair }, MenuAction("Delete") { deleting = repair }))
+                        OverflowMenu("Options for ${repair.name}", listOf(MenuAction("Rename") { renaming = repair },
+                            MenuAction(if (repair.status == "Template") "Start repair from template" else "Duplicate", !model.busy) {
+                                model.duplicate(repair, "${repair.name} (copy)", "In progress")
+                            },
+                            MenuAction("Save as template", !model.busy && repair.status != "Template") {
+                                model.duplicate(repair, "${repair.name} template", "Template")
+                            }, MenuAction("Delete") { deleting = repair }))
                     }
                 }
             }

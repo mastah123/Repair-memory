@@ -25,7 +25,7 @@ class PdfExport(private val store: PhotoStore) {
         try {
             text(repair.name, 20f)
             listOf(
-                "Status" to repair.status, "Category" to repair.category, "Manufacturer" to repair.maker,
+                "Repair outcome" to repair.status, "Category" to repair.category, "Manufacturer" to repair.maker,
                 "Model" to repair.model, "Serial number" to repair.serial,
                 "Initial condition" to repair.initialCondition, "Final condition" to repair.finalCondition
             ).filter { it.second.isNotEmpty() }.forEach { text("${it.first}: ${it.second}") }
@@ -62,6 +62,9 @@ class PdfExport(private val store: PhotoStore) {
                         e.photoList.forEach { photo(store.file(it), "") }
                     }
                 }
+            val documents = entries.filter { it.kind == "Document" }
+            if (documents.isNotEmpty()) text("Attached documents", 14f)
+            documents.forEach { text(it.title) }
             page?.let(doc::finishPage)
             doc.writeTo(out)
         } finally {

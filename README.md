@@ -74,4 +74,6 @@ Since 0.8.0: diagnostic findings, measurements and repair actions.
 
 Since 0.9.0: device details, repair statuses and a history view.
 
-Current version: 0.9.0
+Since 0.10.0: attached documents, verified backups, single-repair export, duplicates and templates.
+
+Current version: 0.10.0

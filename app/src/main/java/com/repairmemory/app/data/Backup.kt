@@ -8,6 +8,7 @@ import org.json.JSONObject
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
+import java.security.MessageDigest
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -16,10 +17,10 @@ import java.util.zip.ZipOutputStream
 class Backup(private val db: AppDatabase, private val store: PhotoStore) {
     private val dao = db.dao()
 
-    suspend fun export(out: OutputStream) = ZipOutputStream(out).use { zip ->
+    suspend fun export(out: OutputStream, only: Long = 0) = ZipOutputStream(out).use { zip ->
         val media = mutableListOf<String>()
         val repairs = JSONArray()
-        dao.repairs().first().reversed().forEach { r ->
+        dao.repairs().first().reversed().filter { only == 0L || it.id == only }.forEach { r ->
             val steps = JSONArray()
             val ordered = dao.steps(r.id).first()
             ordered.forEach { (s, photos) ->
@@ -68,8 +69,10 @@ class Backup(private val db: AppDatabase, private val store: PhotoStore) {
                     .put("finalCondition", r.finalCondition).put("entries", entries)
             )
         }
+        val checksums = JSONObject()
+        media.map(store::file).filter { it.exists() }.forEach { checksums.put(it.name, sha256(it)) }
         zip.putNextEntry(ZipEntry("data.json"))
-        zip.write(JSONObject().put("version", 1).put("repairs", repairs).toString().toByteArray())
+        zip.write(JSONObject().put("version", 1).put("repairs", repairs).put("checksums", checksums).toString().toByteArray())
         media.map(store::file).filter { it.exists() }.forEach { file ->
             zip.putNextEntry(ZipEntry("media/${file.name}"))
             file.inputStream().use { it.copyTo(zip) }
@@ -94,6 +97,13 @@ class Backup(private val db: AppDatabase, private val store: PhotoStore) {
             }
             val root = JSONObject(requireNotNull(json))
             require(root.getInt("version") == 1)
+            // Backups made before checksums were added have none to verify.
+            root.optJSONObject("checksums")?.let { sums ->
+                sums.keys().forEach { old ->
+                    val copy = requireNotNull(names[old]) { "A file is missing" }
+                    require(sha256(store.file(copy)) == sums.getString(old)) { "A file is damaged" }
+                }
+            }
             return db.withTransaction { insert(root.getJSONArray("repairs"), names) }
         } catch (e: Exception) {
             store.delete(names.values.toList())
@@ -161,6 +171,19 @@ class Backup(private val db: AppDatabase, private val store: PhotoStore) {
             }
         }
         return repairs.length()
+    }
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(8192)
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     private fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }

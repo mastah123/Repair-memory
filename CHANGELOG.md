@@ -2,6 +2,13 @@
 
 Format: Keep a Changelog. Versioning: Semantic Versioning.
 
+## [0.10.0] - 2027-01-02
+### Added
+- Document attachments
+- Backup checksums and single-repair export
+- Duplicate repairs and reusable templates
+- Attached documents and repair outcome in the PDF
+
 ## [0.9.0] - 2027-01-02
 ### Added
 - Device details, condition and repair dates

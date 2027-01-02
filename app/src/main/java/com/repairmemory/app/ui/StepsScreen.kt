@@ -46,6 +46,7 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
     var editing by remember { mutableStateOf<StepWithPhotos?>(null) }
     var confirming by remember { mutableStateOf<StepWithPhotos?>(null) }
     var describing by remember { mutableStateOf(false) }
+    var documents by rememberSaveable { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<StepWithPhotos?>(null) }
 
     val camera = rememberLauncherForActivityResult(TakePicture()) { saved ->
@@ -95,6 +96,9 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
         galleryStep = stepId
         gallery.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
     }
+    val single = rememberLauncherForActivityResult(CreateDocument("application/zip")) { uri ->
+        if (uri != null) model.exportRepair(repairId, uri)
+    }
     val pdf = rememberLauncherForActivityResult(CreateDocument("application/pdf")) { uri ->
         if (uri != null && repair != null) model.exportPdf(repair, uri)
     }
@@ -119,6 +123,8 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
                     repair?.let { r ->
                         OverflowMenu("Repair options", listOf(
                             MenuAction("Device details") { describing = true },
+                            MenuAction("Documents") { documents = true },
+                            MenuAction("Export this repair", !model.busy) { single.launch("repair-${r.id}.zip") },
                             MenuAction(if (r.done) "Reopen repair" else "Mark repair done") {
                                 model.setDone(r, !r.done)
                             },
@@ -253,5 +259,6 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
         )
     }
     if (describing && repair != null) DeviceDialog(repair, { describing = false }) { model.save(it) }
+    if (documents) DocumentsDialog(model, repairId) { documents = false }
     deleting?.let { d -> ConfirmDialog("Delete this step?", { deleting = null }) { model.delete(d) } }
 }

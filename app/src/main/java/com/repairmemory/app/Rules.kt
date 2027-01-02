@@ -7,4 +7,4 @@ fun cleanName(input: String): String? = input.trim().ifEmpty { null }
 fun <T> reassemblyOrder(steps: List<T>): List<T> = steps.asReversed()
 
 /** Accepts only plain media file names, so a backup can't write outside the media folder. */
-fun isMediaEntry(name: String) = Regex("media/[A-Za-z0-9-]+\\.(jpg|m4a)").matches(name)
+fun isMediaEntry(name: String) = Regex("media/[A-Za-z0-9-]+\\.[a-z0-9]{1,8}").matches(name)
