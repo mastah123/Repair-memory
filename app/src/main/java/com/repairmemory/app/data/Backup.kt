@@ -21,7 +21,8 @@ class Backup(private val db: AppDatabase, private val store: PhotoStore) {
         val repairs = JSONArray()
         dao.repairs().first().reversed().forEach { r ->
             val steps = JSONArray()
-            dao.steps(r.id).first().forEach { (s, photos) ->
+            val ordered = dao.steps(r.id).first()
+            ordered.forEach { (s, photos) ->
                 val list = JSONArray()
                 photos.forEach {
                     media += it.file
@@ -36,7 +37,14 @@ class Backup(private val db: AppDatabase, private val store: PhotoStore) {
             }
             val items = JSONArray()
             dao.items(r.id).first().forEach {
-                items.put(JSONObject().put("name", it.name).put("tool", it.tool).put("checked", it.checked))
+                if (it.photo.isNotEmpty()) media += it.photo
+                items.put(
+                    JSONObject().put("name", it.name).put("tool", it.tool).put("checked", it.checked)
+                        .put("screw", it.screw).put("quantity", it.quantity).put("details", it.details)
+                        .put("state", it.state).put("notes", it.notes).put("photo", it.photo)
+                        .put("missing", it.missing)
+                        .put("step", ordered.indexOfFirst { s -> s.step.id == it.stepId })
+                )
             }
             repairs.put(
                 JSONObject().put("name", r.name).put("done", r.done).put("steps", steps).put("items", items)
@@ -78,7 +86,7 @@ class Backup(private val db: AppDatabase, private val store: PhotoStore) {
     private suspend fun insert(repairs: JSONArray, names: Map<String, String>): Int {
         repairs.objects().forEach { r ->
             val repairId = dao.insert(Repair(name = r.getString("name"), done = r.getBoolean("done")))
-            r.getJSONArray("steps").objects().forEach { s ->
+            val stepIds = r.getJSONArray("steps").objects().map { s ->
                 val stepId = dao.insert(
                     Step(
                         repairId = repairId, note = s.getString("note"), label = s.getString("label"),
@@ -93,12 +101,18 @@ class Backup(private val db: AppDatabase, private val store: PhotoStore) {
                         dao.insert(Photo(stepId = stepId, file = it, marks = p.getString("marks")))
                     }
                 }
+                stepId
             }
             r.getJSONArray("items").objects().forEach {
                 dao.insert(
                     Item(
                         repairId = repairId, name = it.getString("name"),
-                        tool = it.getBoolean("tool"), checked = it.getBoolean("checked")
+                        tool = it.getBoolean("tool"), checked = it.getBoolean("checked"),
+                        screw = it.optBoolean("screw"), quantity = it.optInt("quantity", 1),
+                        details = it.optString("details"), state = it.optString("state"),
+                        notes = it.optString("notes"), missing = it.optBoolean("missing"),
+                        photo = names[it.optString("photo")].orEmpty(),
+                        stepId = stepIds.getOrNull(it.optInt("step", -1)) ?: 0
                     )
                 )
             }

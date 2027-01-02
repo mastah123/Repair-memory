@@ -6,7 +6,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [Repair::class, Step::class, Photo::class, Item::class], version = 5, exportSchema = false
+    entities = [Repair::class, Step::class, Photo::class, Item::class], version = 6, exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun dao(): RepairDao
@@ -17,7 +17,7 @@ abstract class AppDatabase : RoomDatabase() {
         @Synchronized
         fun get(context: Context): AppDatabase = instance
             ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "repairs.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build()
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).build()
                 .also { instance = it }
     }
 }

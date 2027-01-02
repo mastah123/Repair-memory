@@ -20,7 +20,7 @@ fun StepCard(
     number: Int, item: StepWithPhotos, store: PhotoStore, rebuilding: Boolean,
     recording: Boolean, playing: Boolean, onOpenPhoto: (Long) -> Unit,
     onRecord: () -> Unit, onRebuild: () -> Unit, onPlay: () -> Unit, onRemoveAudio: () -> Unit,
-    isNext: Boolean, onStatus: (Boolean, Boolean) -> Unit,
+    parts: String, onGallery: () -> Unit, isNext: Boolean, onStatus: (Boolean, Boolean) -> Unit,
     onMoveUp: (() -> Unit)?, onMoveDown: (() -> Unit)?, onAddPhoto: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit
 ) {
     Card(
@@ -87,6 +87,7 @@ fun StepCard(
                     }
                 }
             }
+            if (parts.isNotEmpty()) Text("Removed here: $parts", style = MaterialTheme.typography.bodyMedium)
             if (item.step.note.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("REPAIR NOTE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
@@ -115,6 +116,7 @@ fun StepCard(
                     StepAction(if (recording) Icons.Default.Stop else Icons.Default.Mic, if (recording) "Stop" else "Voice", onRecord, Modifier.weight(1f))
                     OverflowMenu("Options for step $number", listOf(
                         MenuAction("Edit details", run = onEdit),
+                        MenuAction("Add from gallery", run = onGallery),
                         MenuAction("Move earlier", onMoveUp != null) { onMoveUp?.invoke() },
                         MenuAction("Move later", onMoveDown != null) { onMoveDown?.invoke() },
                         MenuAction("Delete step", run = onDelete)

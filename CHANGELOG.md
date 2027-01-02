@@ -2,6 +2,12 @@
 
 Format: Keep a Changelog. Versioning: Semantic Versioning.
 
+## [0.7.0] - 2027-01-02
+### Added
+- Add pictures from the gallery
+- Parts and screws linked to steps, with quantity, condition and photo
+- Missing-part flags, tool availability and copying tool lists
+
 ## [0.6.0] - 2027-01-02
 ### Added
 - Step reordering

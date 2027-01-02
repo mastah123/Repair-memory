@@ -2,6 +2,10 @@
 
 package com.repairmemory.app.ui
 
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts.PickMultipleVisualMedia
+import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+
 import android.content.ActivityNotFoundException
 import android.Manifest
 import android.content.pm.PackageManager
@@ -79,6 +83,15 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
         else microphone.launch(Manifest.permission.RECORD_AUDIO)
     }
 
+    val items by remember(repairId) { model.items(repairId) }.collectAsState(initial = emptyList())
+    var galleryStep by rememberSaveable { mutableLongStateOf(0L) }
+    val gallery = rememberLauncherForActivityResult(PickMultipleVisualMedia()) { uris ->
+        if (uris.isNotEmpty()) model.addFromGallery(repairId, galleryStep, uris)
+    }
+    fun pick(stepId: Long) {
+        galleryStep = stepId
+        gallery.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
+    }
     val pdf = rememberLauncherForActivityResult(CreateDocument("application/pdf")) { uri ->
         if (uri != null && repair != null) model.exportPdf(repair, uri)
     }
@@ -147,6 +160,7 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
                 if (!rebuilding) {
                     Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 16.dp, bottom = 4.dp),
                         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End) {
+                        TextButton({ pick(0L) }) { Text("From gallery") }
                         TextButton(onClick = { capture(0L) }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) {
                             Icon(Icons.Default.AddAPhoto, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
@@ -168,7 +182,7 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
                     TextButton({ model.resetDone(repairId) }) { Text("Reset") }
                 }
             }
-            if (tab == 2) PartsList(model, repairId)
+            if (tab == 2) PartsList(model, repairId, steps)
             else LazyColumn(state = listState, contentPadding = PaddingValues(top = 2.dp, bottom = 24.dp)) {
                 if (steps.isEmpty()) item {
                     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
@@ -186,6 +200,10 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
                     val item = indexed.value
                     StepCard(
                         number = steps.indexOf(item) + 1,
+                        parts = items.filter { !it.tool && it.stepId == item.step.id }.joinToString {
+                            "${it.quantity} × ${it.name}" + if (it.missing) " (missing)" else ""
+                        },
+                        onGallery = { pick(item.step.id) },
                         isNext = rebuilding && item.step.id ==
                             reassemblyOrder(steps).firstOrNull { !it.step.done && !it.step.skipped }?.step?.id,
                         onMoveUp = steps.getOrNull(steps.indexOf(item) - 1)?.let { { model.swap(item.step, it.step) } },

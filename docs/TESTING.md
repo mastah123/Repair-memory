@@ -61,3 +61,11 @@ Run these checks on a physical Android device where possible. Test both light an
 - [ ] Move steps earlier and later; order survives restart and backup import
 - [ ] Add highlight, text and screw marks; check them in the PDF
 - [ ] Mark done, skip, reopen and reset; flagged steps ask first
+
+## 0.7.0
+- [ ] Update over 0.6.0: existing parts and tools remain
+- [ ] Add several gallery pictures as a new step and to a step; cancel the picker
+- [ ] Add, edit, photograph, flag and delete a part, screw and tool
+- [ ] Linked parts show on their step; deleting the step keeps the part
+- [ ] Copy tools twice without duplicates
+- [ ] Export and import keeps item photos and step links

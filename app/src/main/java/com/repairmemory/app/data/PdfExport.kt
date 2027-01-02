@@ -25,7 +25,13 @@ class PdfExport(private val store: PhotoStore) {
         try {
             text(repair.name, 20f)
             if (items.isNotEmpty()) text("Parts and tools", 14f)
-            items.forEach { text("${if (it.tool) "Tool" else "Part"}: ${it.name}") }
+            items.forEach {
+                val kind = if (it.tool) "Tool" else if (it.screw) "Screw" else "Part"
+                val extra = listOf(it.details, it.state, if (it.missing) "MISSING" else "", it.notes)
+                    .filter(String::isNotEmpty).joinToString(", ")
+                text("$kind: ${it.quantity} x ${it.name}" + if (extra.isEmpty()) "" else " ($extra)")
+                if (it.photo.isNotEmpty()) photo(store.file(it.photo), "")
+            }
             steps.forEachIndexed { i, (step, photos) ->
                 text("Step ${i + 1}" + if (step.warning) " (tricky)" else "", 14f)
                 if (step.label.isNotEmpty()) text("Label: ${step.label}")

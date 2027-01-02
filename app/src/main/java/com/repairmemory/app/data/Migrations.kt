@@ -37,3 +37,15 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
         db.execSQL("UPDATE Step SET position = id")
     }
 }
+
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        listOf("screw", "stepId", "missing").forEach {
+            db.execSQL("ALTER TABLE Item ADD COLUMN $it INTEGER NOT NULL DEFAULT 0")
+        }
+        db.execSQL("ALTER TABLE Item ADD COLUMN quantity INTEGER NOT NULL DEFAULT 1")
+        listOf("details", "state", "notes", "photo").forEach {
+            db.execSQL("ALTER TABLE Item ADD COLUMN $it TEXT NOT NULL DEFAULT ''")
+        }
+    }
+}

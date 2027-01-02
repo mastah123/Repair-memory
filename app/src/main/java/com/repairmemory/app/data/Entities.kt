@@ -43,5 +43,13 @@ data class Item(
     val repairId: Long,
     val name: String,
     val tool: Boolean,
-    val checked: Boolean = false
+    val checked: Boolean = false,
+    val screw: Boolean = false,
+    val stepId: Long = 0,
+    val quantity: Int = 1,
+    val details: String = "",
+    val state: String = "",
+    val notes: String = "",
+    val photo: String = "",
+    val missing: Boolean = false
 )

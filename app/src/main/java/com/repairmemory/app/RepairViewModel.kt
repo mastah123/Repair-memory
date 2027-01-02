@@ -50,7 +50,35 @@ class RepairViewModel(app: Application) : AndroidViewModel(app) {
     fun items(repairId: Long) = dao.items(repairId)
     fun addItem(item: Item) = launch { dao.insert(item) }
     fun update(item: Item) = launch { dao.update(item) }
-    fun delete(item: Item) = launch { dao.delete(item) }
+    fun delete(item: Item) = launch {
+        dao.delete(item)
+        photos.delete(listOf(item.photo))
+    }
+    fun setItemPhoto(item: Item, file: String) = launch {
+        dao.setItemPhoto(item.id, file)
+        photos.delete(listOf(item.photo))
+    }
+    fun pickItemPhoto(item: Item, uri: Uri) = launch {
+        val file = withContext(Dispatchers.IO) { photos.copyFrom(uri) }
+        if (file == null) message = "Couldn't add that picture"
+        else setItemPhoto(item, file)
+    }
+    /** A stepId of 0 puts the pictures in one new step. */
+    fun addFromGallery(repairId: Long, stepId: Long, uris: List<Uri>) = launch {
+        val files = withContext(Dispatchers.IO) { uris.mapNotNull(photos::copyFrom) }
+        if (files.size < uris.size) message = "Some pictures couldn't be added"
+        if (files.isEmpty()) return@launch
+        val id = if (stepId != 0L) stepId
+        else dao.insert(Step(repairId = repairId, position = dao.nextPosition(repairId)))
+        files.forEach { dao.insert(Photo(stepId = id, file = it)) }
+    }
+    /** Adds another repair's tools that this one doesn't have yet. */
+    fun copyTools(from: Long, to: Long) = launch {
+        val have = dao.items(to).first().filter { it.tool }.map { it.name.lowercase() }.toSet()
+        dao.items(from).first().filter { it.tool && it.name.lowercase() !in have }.forEach {
+            dao.insert(Item(repairId = to, name = it.name, tool = true, notes = it.notes, quantity = it.quantity))
+        }
+    }
     fun setDone(repair: Repair, done: Boolean) = launch { dao.update(repair.copy(done = done)) }
 
     fun saveRebuild(stepId: Long, file: String) = launch {
@@ -70,7 +98,8 @@ class RepairViewModel(app: Application) : AndroidViewModel(app) {
     fun delete(repair: Repair) = launch {
         stopAudio()
         val files = dao.filesForRepair(repair.id) + dao.audioForRepair(repair.id) +
-            dao.rebuildForRepair(repair.id)
+            dao.rebuildForRepair(repair.id) +
+            dao.items(repair.id).first().map { it.photo }
         dao.delete(repair)
         photos.delete(files)
     }
@@ -82,6 +111,7 @@ class RepairViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun update(step: Step) = launch { dao.update(step) }
     fun delete(item: StepWithPhotos) = launch {
+        dao.unlinkItems(item.step.id)
         dao.delete(item.step)
         audio.stopPlaying()
         photos.delete(item.photos.map { it.file } + item.step.audio + item.step.rebuild)

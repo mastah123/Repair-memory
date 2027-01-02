@@ -17,11 +17,13 @@ interface RepairDao {
     @Update suspend fun update(photo: Photo)
     @Query("""SELECT * FROM Repair WHERE instr(lower(name), lower(:text)) > 0
         OR id IN (SELECT repairId FROM Step WHERE instr(lower(note || ' ' || label), lower(:text)) > 0)
-        OR id IN (SELECT repairId FROM Item WHERE instr(lower(name), lower(:text)) > 0)
+        OR id IN (SELECT repairId FROM Item WHERE instr(lower(name || ' ' || details || ' ' || notes), lower(:text)) > 0)
         ORDER BY id DESC""")
     fun search(text: String): Flow<List<Repair>>
     @Query("SELECT * FROM Item WHERE repairId = :repairId ORDER BY tool, id")
     fun items(repairId: Long): Flow<List<Item>>
+    @Query("UPDATE Item SET stepId = 0 WHERE stepId = :stepId") suspend fun unlinkItems(stepId: Long)
+    @Query("UPDATE Item SET photo = :file WHERE id = :id") suspend fun setItemPhoto(id: Long, file: String)
     @Insert suspend fun insert(item: Item)
     @Update suspend fun update(item: Item)
     @Delete suspend fun delete(item: Item)

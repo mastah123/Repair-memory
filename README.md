@@ -68,4 +68,6 @@ gradle testReleaseUnitTest assembleRelease
 ## New in 0.6.0
 Step reordering, guided reassembly with skip and warning prompts, and text, highlight and screw markers.
 
-Current version: 0.6.0
+Since 0.7.0: gallery photos, and tracking of parts, screws and tools.
+
+Current version: 0.7.0
