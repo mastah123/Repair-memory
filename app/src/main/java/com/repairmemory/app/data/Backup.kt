@@ -22,6 +22,8 @@ class Backup(private val db: AppDatabase, private val store: PhotoStore) {
         val repairs = JSONArray()
         dao.repairs().first().reversed().filter { only == 0L || it.id == only }.forEach { r ->
             val steps = JSONArray()
+            val links = dao.links(r.id).first()
+            val logged = dao.entries(r.id).first()
             val ordered = dao.steps(r.id).first()
             ordered.forEach { (s, photos) ->
                 val list = JSONArray()
@@ -33,7 +35,12 @@ class Backup(private val db: AppDatabase, private val store: PhotoStore) {
                 if (s.rebuild.isNotEmpty()) media += s.rebuild
                 steps.put(
                     JSONObject().put("note", s.note).put("label", s.label).put("done", s.done)
-                        .put("warning", s.warning).put("audio", s.audio).put("rebuild", s.rebuild).put("skipped", s.skipped).put("photos", list)
+                        .put("warning", s.warning).put("audio", s.audio).put("rebuild", s.rebuild).put("skipped", s.skipped).put(
+                        "documents",
+                        JSONArray(links.filter { it.stepId == s.id }.map { link ->
+                            logged.indexOfFirst { it.id == link.entryId }
+                        })
+                    ).put("photos", list)
                 )
             }
             val items = JSONArray()
@@ -155,6 +162,13 @@ class Backup(private val db: AppDatabase, private val store: PhotoStore) {
             }
             links.forEach { (entry, link) ->
                 entryIds.getOrNull(link)?.let { dao.update(entry.copy(linkId = it)) }
+            }
+            r.getJSONArray("steps").objects().forEachIndexed { index, s ->
+                val documents = s.optJSONArray("documents") ?: return@forEachIndexed
+                val step = stepIds.getOrNull(index) ?: return@forEachIndexed
+                (0 until documents.length()).forEach { i ->
+                    entryIds.getOrNull(documents.getInt(i))?.let { dao.link(StepDocument(step, it)) }
+                }
             }
             r.getJSONArray("items").objects().forEach {
                 dao.insert(

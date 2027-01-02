@@ -32,6 +32,10 @@ interface RepairDao {
     @Delete suspend fun delete(entry: LogEntry)
     @Query("UPDATE LogEntry SET linkId = 0 WHERE linkId = :id") suspend fun unlinkEntries(id: Long)
     @Query("SELECT * FROM LogEntry ORDER BY time DESC") fun history(): Flow<List<LogEntry>>
+    @Query("SELECT StepDocument.* FROM StepDocument JOIN Step ON Step.id = stepId WHERE repairId = :repairId")
+    fun links(repairId: Long): Flow<List<StepDocument>>
+    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun link(link: StepDocument)
+    @Delete suspend fun unlink(link: StepDocument)
     @Insert suspend fun insert(item: Item)
     @Update suspend fun update(item: Item)
     @Delete suspend fun delete(item: Item)

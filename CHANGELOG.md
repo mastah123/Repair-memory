@@ -2,6 +2,10 @@
 
 Format: Keep a Changelog. Versioning: Semantic Versioning.
 
+## [0.11.0] - 2027-01-02
+### Added
+- Link documents to steps, with an icon to open them
+
 ## [0.10.0] - 2027-01-02
 ### Added
 - Document attachments

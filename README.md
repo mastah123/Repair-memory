@@ -76,4 +76,6 @@ Since 0.9.0: device details, repair statuses and a history view.
 
 Since 0.10.0: attached documents, verified backups, single-repair export, duplicates and templates.
 
-Current version: 0.10.0
+Since 0.11.0: link schematics and manuals to individual steps.
+
+Current version: 0.11.0

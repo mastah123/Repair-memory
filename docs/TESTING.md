@@ -88,3 +88,10 @@ Run these checks on a physical Android device where possible. Test both light an
 - [ ] Export one repair and import it; import a pre-0.10.0 backup
 - [ ] A truncated or edited zip is rejected and adds nothing
 - [ ] Duplicate and save as template; deleting the original keeps the copy's files
+
+## 0.11.0
+- [ ] Update over 0.10.0: documents remain
+- [ ] Link an existing and a new file; the icon shows in both tabs
+- [ ] One document opens directly; several show a list
+- [ ] Unlinking keeps the file; removing the file removes the icon
+- [ ] Links survive export, import and duplication

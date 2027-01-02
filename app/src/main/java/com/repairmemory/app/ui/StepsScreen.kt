@@ -47,6 +47,7 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
     var confirming by remember { mutableStateOf<StepWithPhotos?>(null) }
     var describing by remember { mutableStateOf(false) }
     var documents by rememberSaveable { mutableStateOf(false) }
+    var linkingStep by rememberSaveable { mutableLongStateOf(0L) }
     var deleting by remember { mutableStateOf<StepWithPhotos?>(null) }
 
     val camera = rememberLauncherForActivityResult(TakePicture()) { saved ->
@@ -99,6 +100,10 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
     val single = rememberLauncherForActivityResult(CreateDocument("application/zip")) { uri ->
         if (uri != null) model.exportRepair(repairId, uri)
     }
+    val links by remember(repairId) { model.links(repairId) }.collectAsState(initial = emptyList())
+    val logged by remember(repairId) { model.entries(repairId) }.collectAsState(initial = emptyList())
+    val attached = logged.filter { it.kind == "Document" }
+    fun linkedTo(stepId: Long) = links.filter { it.stepId == stepId }.map { it.entryId }.toSet()
     val pdf = rememberLauncherForActivityResult(CreateDocument("application/pdf")) { uri ->
         if (uri != null && repair != null) model.exportPdf(repair, uri)
     }
@@ -211,6 +216,13 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
                     val item = indexed.value
                     StepCard(
                         number = steps.indexOf(item) + 1,
+                        documents = linkedTo(item.step.id).size,
+                        onDocuments = {
+                            val found = attached.filter { it.id in linkedTo(item.step.id) }
+                            if (found.size == 1) openDocument(context, model, found.first())
+                            else linkingStep = item.step.id
+                        },
+                        onLink = { linkingStep = item.step.id },
                         parts = items.filter { !it.tool && it.stepId == item.step.id }.joinToString {
                             "${it.quantity} × ${it.name}" + if (it.missing) " (missing)" else ""
                         },
@@ -260,5 +272,8 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
     }
     if (describing && repair != null) DeviceDialog(repair, { describing = false }) { model.save(it) }
     if (documents) DocumentsDialog(model, repairId) { documents = false }
+    if (linkingStep != 0L) {
+        StepDocumentsDialog(model, repairId, linkingStep, attached, linkedTo(linkingStep)) { linkingStep = 0L }
+    }
     deleting?.let { d -> ConfirmDialog("Delete this step?", { deleting = null }) { model.delete(d) } }
 }

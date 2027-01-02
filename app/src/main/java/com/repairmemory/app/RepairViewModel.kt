@@ -120,10 +120,16 @@ class RepairViewModel(app: Application) : AndroidViewModel(app) {
         transfer(if (status == "Template") "Template saved" else "Repair created", "Couldn't copy the repair") {
             duplicateRepair(db, photos, repair, name, status)
         }
-    fun addDocument(repairId: Long, uri: Uri) = transfer("Document added", "Couldn't add that document") {
+    fun addDocument(repairId: Long, uri: Uri, stepId: Long = 0) = transfer("Document added", "Couldn't add that document") {
         val (title, file) = requireNotNull(photos.importDocument(uri))
-        dao.insert(LogEntry(repairId = repairId, kind = "Document", category = "Document", title = title, photos = file))
+        val id = dao.insert(
+            LogEntry(repairId = repairId, kind = "Document", category = "Document", title = title, photos = file)
+        )
+        if (stepId != 0L) dao.link(StepDocument(stepId, id))
     }
+
+    fun links(repairId: Long) = dao.links(repairId)
+    fun setLinked(link: StepDocument, linked: Boolean) = launch { if (linked) dao.link(link) else dao.unlink(link) }
 
     fun addRepair(name: String) = launch { dao.insert(Repair(name = name)) }
     fun rename(repair: Repair, name: String) = launch { dao.update(repair.copy(name = name)) }

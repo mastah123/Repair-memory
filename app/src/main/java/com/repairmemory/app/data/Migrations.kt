@@ -74,3 +74,15 @@ val MIGRATION_7_8 = object : Migration(7, 8) {
         }
     }
 }
+
+val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `StepDocument` (`stepId` INTEGER NOT NULL, `entryId` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`stepId`, `entryId`), " +
+                "FOREIGN KEY(`stepId`) REFERENCES `Step`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , " +
+                "FOREIGN KEY(`entryId`) REFERENCES `LogEntry`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_StepDocument_entryId` ON `StepDocument` (`entryId`)")
+    }
+}

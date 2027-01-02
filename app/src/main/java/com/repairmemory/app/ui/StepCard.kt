@@ -1,5 +1,7 @@
 package com.repairmemory.app.ui
 
+import androidx.compose.material.icons.filled.Schema
+
 import androidx.compose.foundation.BorderStroke
 
 import androidx.compose.foundation.clickable
@@ -20,7 +22,7 @@ fun StepCard(
     number: Int, item: StepWithPhotos, store: PhotoStore, rebuilding: Boolean,
     recording: Boolean, playing: Boolean, onOpenPhoto: (Long) -> Unit,
     onRecord: () -> Unit, onRebuild: () -> Unit, onPlay: () -> Unit, onRemoveAudio: () -> Unit,
-    parts: String, onGallery: () -> Unit, isNext: Boolean, onStatus: (Boolean, Boolean) -> Unit,
+    documents: Int, onDocuments: () -> Unit, onLink: () -> Unit, parts: String, onGallery: () -> Unit, isNext: Boolean, onStatus: (Boolean, Boolean) -> Unit,
     onMoveUp: (() -> Unit)?, onMoveDown: (() -> Unit)?, onAddPhoto: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit
 ) {
     Card(
@@ -45,6 +47,10 @@ fun StepCard(
                             isNext -> "NEXT UP"
                             else -> "TO DO"
                         }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (documents > 0) IconButton(onDocuments) {
+                    Icon(Icons.Default.Schema, "Open documents for step $number",
+                        tint = MaterialTheme.colorScheme.primary)
                 }
                 if (rebuilding && (item.step.done || item.step.skipped)) {
                     TextButton({ onStatus(false, false) }) { Text("Reopen") }
@@ -117,6 +123,7 @@ fun StepCard(
                     OverflowMenu("Options for step $number", listOf(
                         MenuAction("Edit details", run = onEdit),
                         MenuAction("Add from gallery", run = onGallery),
+                        MenuAction("Link document", run = onLink),
                         MenuAction("Move earlier", onMoveUp != null) { onMoveUp?.invoke() },
                         MenuAction("Move later", onMoveDown != null) { onMoveDown?.invoke() },
                         MenuAction("Delete step", run = onDelete)

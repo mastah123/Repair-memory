@@ -39,7 +39,10 @@ suspend fun duplicateRepair(db: AppDatabase, store: PhotoStore, source: Repair, 
                 )
             }
             dao.entries(source.id).first().filter { it.kind == "Document" }.forEach {
-                dao.insert(it.copy(id = 0, repairId = repairId, photos = copy(it.photos)))
+                val id = dao.insert(it.copy(id = 0, repairId = repairId, photos = copy(it.photos)))
+                dao.links(source.id).first().filter { link -> link.entryId == it.id }.forEach { link ->
+                    stepIds[link.stepId]?.let { step -> dao.link(StepDocument(step, id)) }
+                }
             }
         }
     } catch (e: Exception) {

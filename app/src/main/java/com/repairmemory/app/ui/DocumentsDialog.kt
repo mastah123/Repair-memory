@@ -1,8 +1,5 @@
 package com.repairmemory.app.ui
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.webkit.MimeTypeMap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.compose.foundation.layout.*
@@ -26,18 +23,6 @@ fun DocumentsDialog(model: RepairViewModel, repairId: Long, onDismiss: () -> Uni
     val picker = rememberLauncherForActivityResult(OpenDocument()) { uri ->
         if (uri != null) model.addDocument(repairId, uri)
     }
-    fun open(entry: LogEntry) {
-        val file = entry.photoList.firstOrNull() ?: return
-        val type = MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.substringAfterLast('.')) ?: "*/*"
-        val intent = Intent(Intent.ACTION_VIEW).setDataAndType(model.photos.uri(file), type)
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        try {
-            context.startActivity(intent)
-        } catch (e: ActivityNotFoundException) {
-            model.message = "No app on this phone can open that file"
-        }
-    }
-
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Documents") },
@@ -46,7 +31,7 @@ fun DocumentsDialog(model: RepairViewModel, repairId: Long, onDismiss: () -> Uni
                 if (documents.isEmpty()) Text("Add manuals, schematics or datasheets.")
                 documents.forEach { entry ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton({ open(entry) }, Modifier.weight(1f)) { Text(entry.title) }
+                        TextButton({ openDocument(context, model, entry) }, Modifier.weight(1f)) { Text(entry.title) }
                         OverflowMenu("Options for ${entry.title}",
                             listOf(MenuAction("Remove") { deleting = entry }))
                     }
