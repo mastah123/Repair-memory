@@ -49,3 +49,15 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
         }
     }
 }
+
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `LogEntry` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`repairId` INTEGER NOT NULL, `kind` TEXT NOT NULL, `category` TEXT NOT NULL, `title` TEXT NOT NULL, `details` TEXT NOT NULL, `expected` TEXT NOT NULL, `actual` TEXT NOT NULL, `unit` TEXT NOT NULL, `component` TEXT NOT NULL, `location` TEXT NOT NULL, " +
+                "`linkId` INTEGER NOT NULL, `photos` TEXT NOT NULL, `time` INTEGER NOT NULL, " +
+                "FOREIGN KEY(`repairId`) REFERENCES `Repair`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_LogEntry_repairId` ON `LogEntry` (`repairId`)")
+    }
+}

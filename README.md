@@ -70,4 +70,6 @@ Step reordering, guided reassembly with skip and warning prompts, and text, high
 
 Since 0.7.0: gallery photos, and tracking of parts, screws and tools.
 
-Current version: 0.7.0
+Since 0.8.0: diagnostic findings, measurements and repair actions.
+
+Current version: 0.8.0

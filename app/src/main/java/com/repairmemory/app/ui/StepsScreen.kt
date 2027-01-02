@@ -2,6 +2,8 @@
 
 package com.repairmemory.app.ui
 
+import androidx.compose.material.icons.filled.Search
+
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickMultipleVisualMedia
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
@@ -131,7 +133,7 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
                 containerColor = MaterialTheme.colorScheme.surface,
                 contentColor = MaterialTheme.colorScheme.primary
             ) {
-                listOf(Triple(Icons.Default.Build, "Take apart", 0), Triple(Icons.Default.Replay, "Reassemble", 1), Triple(Icons.Default.Inventory2, "Parts & tools", 2)).forEach { (icon, title, index) ->
+                listOf(Triple(Icons.Default.Build, "Take apart", 0), Triple(Icons.Default.Replay, "Reassemble", 1), Triple(Icons.Default.Inventory2, "Parts", 2), Triple(Icons.Default.Search, "Diagnose", 3)).forEach { (icon, title, index) ->
                     Tab(selected = tab == index, onClick = { tab = index }, text = {
                         Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Icon(icon, null, modifier = Modifier.size(18.dp))
@@ -140,7 +142,7 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
                     })
                 }
             }
-            if (tab != 2) {
+            if (tab < 2) {
                 Row(
                     Modifier.fillMaxWidth().padding(start = 18.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
@@ -182,7 +184,8 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
                     TextButton({ model.resetDone(repairId) }) { Text("Reset") }
                 }
             }
-            if (tab == 2) PartsList(model, repairId, steps)
+            if (tab == 3) DiagnosticsList(model, repairId)
+            else if (tab == 2) PartsList(model, repairId, steps)
             else LazyColumn(state = listState, contentPadding = PaddingValues(top = 2.dp, bottom = 24.dp)) {
                 if (steps.isEmpty()) item {
                     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),

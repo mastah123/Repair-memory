@@ -46,8 +46,20 @@ class Backup(private val db: AppDatabase, private val store: PhotoStore) {
                         .put("step", ordered.indexOfFirst { s -> s.step.id == it.stepId })
                 )
             }
+            val log = dao.entries(r.id).first()
+            val entries = JSONArray()
+            log.forEach { e ->
+                media += e.photoList
+                entries.put(
+                    JSONObject().put("kind", e.kind).put("category", e.category).put("title", e.title)
+                        .put("details", e.details).put("expected", e.expected).put("actual", e.actual)
+                        .put("unit", e.unit).put("component", e.component).put("location", e.location)
+                        .put("photos", e.photos).put("time", e.time)
+                        .put("link", log.indexOfFirst { it.id == e.linkId })
+                )
+            }
             repairs.put(
-                JSONObject().put("name", r.name).put("done", r.done).put("steps", steps).put("items", items)
+                JSONObject().put("name", r.name).put("done", r.done).put("steps", steps).put("items", items).put("entries", entries)
             )
         }
         zip.putNextEntry(ZipEntry("data.json"))
@@ -102,6 +114,24 @@ class Backup(private val db: AppDatabase, private val store: PhotoStore) {
                     }
                 }
                 stepId
+            }
+            val entryIds = mutableListOf<Long>()
+            val links = mutableListOf<Pair<LogEntry, Int>>()
+            r.optJSONArray("entries")?.objects()?.forEach { e ->
+                val entry = LogEntry(
+                    repairId = repairId, kind = e.getString("kind"), category = e.getString("category"),
+                    title = e.optString("title"), details = e.optString("details"),
+                    expected = e.optString("expected"), actual = e.optString("actual"),
+                    unit = e.optString("unit"), component = e.optString("component"),
+                    location = e.optString("location"), time = e.getLong("time"),
+                    photos = e.optString("photos").split(";").mapNotNull { names[it] }.joinToString(";")
+                )
+                val id = dao.insert(entry)
+                entryIds += id
+                links += entry.copy(id = id) to e.optInt("link", -1)
+            }
+            links.forEach { (entry, link) ->
+                entryIds.getOrNull(link)?.let { dao.update(entry.copy(linkId = it)) }
             }
             r.getJSONArray("items").objects().forEach {
                 dao.insert(

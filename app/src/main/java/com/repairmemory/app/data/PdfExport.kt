@@ -21,7 +21,7 @@ class PdfExport(private val store: PhotoStore) {
     private var y = MARGIN
     private var number = 0
 
-    fun write(repair: Repair, steps: List<StepWithPhotos>, items: List<Item>, out: OutputStream) {
+    fun write(repair: Repair, steps: List<StepWithPhotos>, items: List<Item>, entries: List<LogEntry>, out: OutputStream) {
         try {
             text(repair.name, 20f)
             if (items.isNotEmpty()) text("Parts and tools", 14f)
@@ -42,6 +42,21 @@ class PdfExport(private val store: PhotoStore) {
                     photo(store.file(step.rebuild), "")
                 }
             }
+            val date = java.text.DateFormat.getDateTimeInstance()
+            listOf("Finding" to "Diagnostics", "Measurement" to "Measurements", "Action" to "Repair actions")
+                .forEach { (kind, heading) ->
+                    val group = entries.filter { it.kind == kind }
+                    if (group.isNotEmpty()) text(heading, 14f)
+                    group.forEach { e ->
+                        text("${e.category}: ${e.title} (${date.format(java.util.Date(e.time))})")
+                        if (kind == "Measurement") text("Expected ${e.expected} ${e.unit}, actual ${e.actual} ${e.unit}")
+                        val where = listOf(e.component, e.location).filter(String::isNotEmpty).joinToString(", ")
+                        if (where.isNotEmpty()) text(where)
+                        entries.firstOrNull { it.id == e.linkId }?.let { text("For: ${it.category}, ${it.title}") }
+                        if (e.details.isNotEmpty()) text(e.details)
+                        e.photoList.forEach { photo(store.file(it), "") }
+                    }
+                }
             page?.let(doc::finishPage)
             doc.writeTo(out)
         } finally {

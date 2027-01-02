@@ -69,3 +69,9 @@ Run these checks on a physical Android device where possible. Test both light an
 - [ ] Linked parts show on their step; deleting the step keeps the part
 - [ ] Copy tools twice without duplicates
 - [ ] Export and import keeps item photos and step links
+
+## 0.8.0
+- [ ] Update over 0.7.0: all data remains
+- [ ] Add, edit and delete a finding, measurement and action; link an action to a finding
+- [ ] Add camera and gallery photos to an entry
+- [ ] Search finds a component; PDF and backup include diagnostics

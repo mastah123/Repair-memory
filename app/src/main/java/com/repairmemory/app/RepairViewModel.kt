@@ -90,7 +90,23 @@ class RepairViewModel(app: Application) : AndroidViewModel(app) {
         val out = requireNotNull(getApplication<Application>().contentResolver.openOutputStream(uri, "wt"))
         val steps = dao.steps(repair.id).first()
         val items = dao.items(repair.id).first()
-        out.use { PdfExport(photos).write(repair, steps, items, it) }
+        out.use { PdfExport(photos).write(repair, steps, items, dao.entries(repair.id).first(), it) }
+    }
+
+    fun entries(repairId: Long) = dao.entries(repairId)
+    fun save(entry: LogEntry) = launch { if (entry.id == 0L) dao.insert(entry) else dao.update(entry) }
+    fun delete(entry: LogEntry) = launch {
+        dao.unlinkEntries(entry.id)
+        dao.delete(entry)
+        photos.delete(entry.photoList)
+    }
+    fun addEntryPhoto(entry: LogEntry, file: String) = launch {
+        dao.update(entry.copy(photos = (entry.photoList + file).joinToString(";")))
+    }
+    fun pickEntryPhotos(entry: LogEntry, uris: List<Uri>) = launch {
+        val files = withContext(Dispatchers.IO) { uris.mapNotNull(photos::copyFrom) }
+        if (files.size < uris.size) message = "Some pictures couldn't be added"
+        dao.update(entry.copy(photos = (entry.photoList + files).joinToString(";")))
     }
 
     fun addRepair(name: String) = launch { dao.insert(Repair(name = name)) }
@@ -99,7 +115,8 @@ class RepairViewModel(app: Application) : AndroidViewModel(app) {
         stopAudio()
         val files = dao.filesForRepair(repair.id) + dao.audioForRepair(repair.id) +
             dao.rebuildForRepair(repair.id) +
-            dao.items(repair.id).first().map { it.photo }
+            dao.items(repair.id).first().map { it.photo } +
+            dao.entries(repair.id).first().flatMap { it.photoList }
         dao.delete(repair)
         photos.delete(files)
     }

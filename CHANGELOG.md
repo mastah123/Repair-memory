@@ -2,6 +2,11 @@
 
 Format: Keep a Changelog. Versioning: Semantic Versioning.
 
+## [0.8.0] - 2027-01-02
+### Added
+- Diagnose tab with findings, conclusion, measurements and repair actions
+- Diagnostics in PDF, search and backup
+
 ## [0.7.0] - 2027-01-02
 ### Added
 - Add pictures from the gallery
