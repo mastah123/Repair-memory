@@ -55,3 +55,9 @@ Run these checks on a physical Android device where possible. Test both light an
 - [ ] Check 360dp-wide display: tabs, step cards, action labels and the inline Add Step action remain usable.\n- [ ] Confirm portrait step photos stay within the compact preview viewport and open full-screen when tapped.\n- [ ] Confirm the Add Step action never covers a photo, note or card action.\n- [ ] Confirm the workshop search field remains single-line and compact.
 - [ ] Check larger display: content remains readable and not excessively stretched.
 - [ ] Confirm icons, text, contrast and touch targets are consistent throughout.
+
+## 0.6.0
+- [ ] Update over 0.5.1: steps keep their order and old marks show
+- [ ] Move steps earlier and later; order survives restart and backup import
+- [ ] Add highlight, text and screw marks; check them in the PDF
+- [ ] Mark done, skip, reopen and reset; flagged steps ask first

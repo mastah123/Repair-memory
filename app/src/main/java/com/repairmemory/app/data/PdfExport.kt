@@ -74,25 +74,7 @@ class PdfExport(private val store: PhotoStore) {
         val h = bitmap.height * scale
         val c = canvas(h)
         c.drawBitmap(bitmap, null, RectF(MARGIN, y, MARGIN + w, y + h), Paint(Paint.FILTER_BITMAP_FLAG))
-        val red = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.RED
-            style = Paint.Style.STROKE
-            strokeWidth = 3f
-        }
-        decodeMarks(marks).forEach { m ->
-            val x1 = MARGIN + m.x1 * w
-            val y1 = y + m.y1 * h
-            val x2 = MARGIN + m.x2 * w
-            val y2 = y + m.y2 * h
-            if (m.circle) c.drawOval(RectF(min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2)), red)
-            else {
-                c.drawLine(x1, y1, x2, y2, red)
-                val angle = atan2(y2 - y1, x2 - x1)
-                for (turn in listOf(2.6f, -2.6f)) {
-                    c.drawLine(x2, y2, x2 + cos(angle + turn) * 12f, y2 + sin(angle + turn) * 12f, red)
-                }
-            }
-        }
+        drawMarks(c, decodeMarks(marks), RectF(MARGIN, y, MARGIN + w, y + h), 1f)
         y += h + 10f
     }
 

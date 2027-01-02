@@ -2,6 +2,18 @@
 
 Format: Keep a Changelog. Versioning: Semantic Versioning.
 
+## [0.6.0] - 2027-01-02
+### Added
+- Step reordering
+- Text, highlight and screw markers on photos
+- Skip steps and confirm flagged steps during reassembly
+### Changed
+- Guided reassembly: next step highlighted, finished steps collapsed
+
+## [0.5.1] - 2027-01-01
+### Fixed
+- Layout spacing
+
 ## [0.5.0] - 2027-01-01
 ### Changed
 - Redesigned the repair home screen with a clearer workshop dashboard, project status cards, search and filters.

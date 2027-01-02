@@ -1,5 +1,9 @@
 package com.repairmemory.app.ui
 
+import android.graphics.RectF
+import androidx.compose.ui.graphics.nativeCanvas
+import com.repairmemory.app.data.drawMarks
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
@@ -28,22 +32,7 @@ fun MarkedPhoto(file: File, marks: List<Mark>, description: String, modifier: Mo
             }
         )
         Canvas(Modifier.fillMaxSize()) {
-            val width = 4.dp.toPx()
-            marks.forEach { m ->
-                val a = Offset(m.x1 * size.width, m.y1 * size.height)
-                val b = Offset(m.x2 * size.width, m.y2 * size.height)
-                if (m.circle) {
-                    val box = Size(abs(b.x - a.x), abs(b.y - a.y))
-                    drawOval(Color.Red, Offset(min(a.x, b.x), min(a.y, b.y)), box, style = Stroke(width))
-                } else {
-                    drawLine(Color.Red, a, b, width, StrokeCap.Round)
-                    val angle = atan2(b.y - a.y, b.x - a.x)
-                    for (turn in listOf(2.6f, -2.6f)) {
-                        val tip = b + Offset(cos(angle + turn), sin(angle + turn)) * 16.dp.toPx()
-                        drawLine(Color.Red, b, tip, width, StrokeCap.Round)
-                    }
-                }
-            }
+            drawMarks(drawContext.canvas.nativeCanvas, marks, RectF(0f, 0f, size.width, size.height), 1.dp.toPx())
         }
     }
 }

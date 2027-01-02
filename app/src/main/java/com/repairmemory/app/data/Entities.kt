@@ -17,7 +17,9 @@ data class Step(
     val done: Boolean = false,
     val warning: Boolean = false,
     val audio: String = "",
-    val rebuild: String = ""
+    val rebuild: String = "",
+    val position: Int = 0,
+    val skipped: Boolean = false
 )
 
 @Entity(

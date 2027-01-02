@@ -9,7 +9,10 @@ class RulesTest {
         assertNull(cleanName("   "))
     }
     @Test fun marksSurviveSaving() {
-        val marks = listOf(Mark(true, 0.1f, 0.2f, 0.3f, 0.4f), Mark(false, 0f, 0f, 1f, 1f))
+        val marks = listOf(
+            Mark(MarkKind.CIRCLE, 0.1f, 0.2f, 0.3f, 0.4f),
+            Mark(MarkKind.TEXT, 0f, 0f, text = "a,b; c")
+        )
         assertEquals(marks, decodeMarks(encodeMarks(marks)))
         assertTrue(decodeMarks("").isEmpty())
     }

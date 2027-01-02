@@ -77,7 +77,7 @@ class RepairViewModel(app: Application) : AndroidViewModel(app) {
 
     /** A stepId of 0 starts a new step. */
     fun savePhoto(repairId: Long, stepId: Long, file: String) = launch {
-        val id = if (stepId == 0L) dao.insert(Step(repairId = repairId)) else stepId
+        val id = if (stepId == 0L) dao.insert(Step(repairId = repairId, position = dao.nextPosition(repairId))) else stepId
         dao.insert(Photo(stepId = id, file = file))
     }
     fun update(step: Step) = launch { dao.update(step) }
@@ -96,6 +96,7 @@ class RepairViewModel(app: Application) : AndroidViewModel(app) {
         dao.setAudio(step.id, "")
         photos.delete(listOf(step.audio))
     }
+    fun swap(a: Step, b: Step) = launch { dao.swap(a, b) }
     fun resetDone(repairId: Long) = launch { dao.resetDone(repairId) }
 
     private fun launch(block: suspend () -> Unit) { viewModelScope.launch { block() } }

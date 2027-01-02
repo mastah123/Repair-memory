@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 interface RepairDao {
     @Query("SELECT * FROM Repair ORDER BY id DESC") fun repairs(): Flow<List<Repair>>
     @Transaction
-    @Query("SELECT * FROM Step WHERE repairId = :repairId ORDER BY id")
+    @Query("SELECT * FROM Step WHERE repairId = :repairId ORDER BY position, id")
     fun steps(repairId: Long): Flow<List<StepWithPhotos>>
     @Query("SELECT file FROM Photo WHERE stepId IN (SELECT id FROM Step WHERE repairId = :repairId)")
     suspend fun filesForRepair(repairId: Long): List<String>
@@ -31,11 +31,17 @@ interface RepairDao {
     @Query("SELECT rebuild FROM Step WHERE id = :stepId") suspend fun rebuildOf(stepId: Long): String?
     @Query("SELECT COUNT(*) FROM Repair WHERE done = 0") suspend fun unfinishedCount(): Int
     @Insert suspend fun insert(repair: Repair): Long
+    @Query("SELECT COALESCE(MAX(position), 0) + 1 FROM Step WHERE repairId = :repairId")
+    suspend fun nextPosition(repairId: Long): Int
+    @Transaction suspend fun swap(a: Step, b: Step) {
+        update(a.copy(position = b.position))
+        update(b.copy(position = a.position))
+    }
     @Insert suspend fun insert(step: Step): Long
     @Insert suspend fun insert(photo: Photo)
     @Update suspend fun update(repair: Repair)
     @Update suspend fun update(step: Step)
     @Delete suspend fun delete(repair: Repair)
     @Delete suspend fun delete(step: Step)
-    @Query("UPDATE Step SET done = 0 WHERE repairId = :repairId") suspend fun resetDone(repairId: Long)
+    @Query("UPDATE Step SET done = 0, skipped = 0 WHERE repairId = :repairId") suspend fun resetDone(repairId: Long)
 }

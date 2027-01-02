@@ -1,5 +1,7 @@
 package com.repairmemory.app.ui
 
+import androidx.compose.foundation.BorderStroke
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -18,11 +20,13 @@ fun StepCard(
     number: Int, item: StepWithPhotos, store: PhotoStore, rebuilding: Boolean,
     recording: Boolean, playing: Boolean, onOpenPhoto: (Long) -> Unit,
     onRecord: () -> Unit, onRebuild: () -> Unit, onPlay: () -> Unit, onRemoveAudio: () -> Unit,
-    onDone: (Boolean) -> Unit, onAddPhoto: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit
+    isNext: Boolean, onStatus: (Boolean, Boolean) -> Unit,
+    onMoveUp: (() -> Unit)?, onMoveDown: (() -> Unit)?, onAddPhoto: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
         shape = MaterialTheme.shapes.extraLarge,
+        border = if (isNext) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
@@ -32,18 +36,24 @@ fun StepCard(
                     Text(number.toString().padStart(2, '0'), Modifier.padding(horizontal = 13.dp, vertical = 10.dp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
                 Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Step $number", style = MaterialTheme.typography.titleMedium)
-                    Text(if (rebuilding) "REASSEMBLY" else "DISASSEMBLY", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(item.step.label.ifEmpty { "Step $number" }, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        when {
+                            !rebuilding -> "STEP $number"
+                            item.step.done -> "DONE"
+                            item.step.skipped -> "SKIPPED"
+                            isNext -> "NEXT UP"
+                            else -> "TO DO"
+                        }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (rebuilding) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Checkbox(checked = item.step.done, onCheckedChange = onDone)
-                        Text("Done", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                if (rebuilding && (item.step.done || item.step.skipped)) {
+                    TextButton({ onStatus(false, false) }) { Text("Reopen") }
                 } else if (item.step.warning) {
                     Icon(Icons.Default.WarningAmber, "Tricky step", tint = MaterialTheme.colorScheme.error)
                 }
             }
+            // Finished steps collapse so the next one stays in view.
+            if (rebuilding && (item.step.done || item.step.skipped)) return@Column
             if (item.photos.isNotEmpty()) {
                 item.photos.forEachIndexed { index, photo ->
                     Box {
@@ -77,12 +87,6 @@ fun StepCard(
                     }
                 }
             }
-            if (item.step.label.isNotEmpty()) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(Icons.Default.Label, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-                    Text(item.step.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                }
-            }
             if (item.step.note.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("REPAIR NOTE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
@@ -98,15 +102,23 @@ fun StepCard(
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             if (rebuilding) {
-                Button(onRebuild, Modifier.fillMaxWidth()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button({ onStatus(true, false) }, Modifier.weight(1f)) { Text("Mark done") }
+                    OutlinedButton({ onStatus(false, true) }) { Text("Skip") }
+                }
+                OutlinedButton(onRebuild, Modifier.fillMaxWidth()) {
                     Icon(Icons.Default.PhotoCamera, null); Spacer(Modifier.width(8.dp)); Text(if (item.step.rebuild.isEmpty()) "Add completion photo" else "Retake completion photo")
                 }
             } else {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                     StepAction(Icons.Default.AddPhotoAlternate, "Photo", onAddPhoto, Modifier.weight(1f))
                     StepAction(if (recording) Icons.Default.Stop else Icons.Default.Mic, if (recording) "Stop" else "Voice", onRecord, Modifier.weight(1f))
-                    StepAction(Icons.Default.Edit, "Edit", onEdit, Modifier.weight(1f))
-                    StepAction(Icons.Default.DeleteOutline, "Delete", onDelete, Modifier.weight(1f), destructive = true)
+                    OverflowMenu("Options for step $number", listOf(
+                        MenuAction("Edit details", run = onEdit),
+                        MenuAction("Move earlier", onMoveUp != null) { onMoveUp?.invoke() },
+                        MenuAction("Move later", onMoveDown != null) { onMoveDown?.invoke() },
+                        MenuAction("Delete step", run = onDelete)
+                    ))
                 }
             }
         }

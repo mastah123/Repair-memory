@@ -38,6 +38,7 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
     var pendingStep by rememberSaveable { mutableLongStateOf(0L) }
     var pendingRebuild by rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf<StepWithPhotos?>(null) }
+    var confirming by remember { mutableStateOf<StepWithPhotos?>(null) }
     var deleting by remember { mutableStateOf<StepWithPhotos?>(null) }
 
     val camera = rememberLauncherForActivityResult(TakePicture()) { saved ->
@@ -158,7 +159,7 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("${steps.count { it.step.done }} of ${steps.size} completed", style = MaterialTheme.typography.labelLarge)
+                        Text("${steps.count { it.step.done }} of ${steps.size} completed · ${steps.count { it.step.skipped }} skipped", style = MaterialTheme.typography.labelLarge)
                         LinearProgressIndicator(
                             progress = { steps.count { it.step.done }.toFloat() / steps.size.toFloat() },
                             Modifier.fillMaxWidth().padding(top = 6.dp)
@@ -184,7 +185,11 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
                 items((if (rebuilding) reassemblyOrder(steps) else steps).withIndex().toList(), key = { it.value.step.id }) { indexed ->
                     val item = indexed.value
                     StepCard(
-                        number = indexed.index + 1, item = item, store = model.photos,
+                        number = steps.indexOf(item) + 1,
+                        isNext = rebuilding && item.step.id ==
+                            reassemblyOrder(steps).firstOrNull { !it.step.done && !it.step.skipped }?.step?.id,
+                        onMoveUp = steps.getOrNull(steps.indexOf(item) - 1)?.let { { model.swap(item.step, it.step) } },
+                        onMoveDown = steps.getOrNull(steps.indexOf(item) + 1)?.let { { model.swap(item.step, it.step) } }, item = item, store = model.photos,
                         rebuilding = rebuilding,
                         recording = model.audio.recordingStep == item.step.id,
                         playing = item.step.audio.isNotEmpty() && model.audio.playing == item.step.audio,
@@ -196,7 +201,10 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
                             else { model.stopAudio(); model.audio.play(model.photos.file(item.step.audio)) }
                         },
                         onRemoveAudio = { model.removeAudio(item.step) },
-                        onDone = { model.update(item.step.copy(done = it)) },
+                        onStatus = { done, skipped ->
+                            if (done && item.step.warning) confirming = item
+                            else model.update(item.step.copy(done = done, skipped = skipped))
+                        },
                         onAddPhoto = { capture(item.step.id) },
                         onEdit = { editing = item },
                         onDelete = { deleting = item }
@@ -209,6 +217,17 @@ fun StepsScreen(model: RepairViewModel, repairId: Long, repair: Repair?, onBack:
         DetailsDialog(e.step.note, e.step.label, e.step.warning, { editing = null }) { note, label, warning ->
             model.update(e.step.copy(note = note, label = label, warning = warning))
         }
+    }
+    confirming?.let { c ->
+        AlertDialog(
+            onDismissRequest = { confirming = null },
+            title = { Text("Tricky step") },
+            text = { Text(c.step.note.ifEmpty { "You flagged this step. Check it carefully before marking it done." }) },
+            confirmButton = {
+                TextButton({ model.update(c.step.copy(done = true, skipped = false)); confirming = null }) { Text("It's done") }
+            },
+            dismissButton = { TextButton({ confirming = null }) { Text("Check again") } }
+        )
     }
     deleting?.let { d -> ConfirmDialog("Delete this step?", { deleting = null }) { model.delete(d) } }
 }
